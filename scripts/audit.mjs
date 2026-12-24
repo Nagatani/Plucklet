@@ -58,7 +58,7 @@ async function auditTheme(page, theme) {
       const ctx = new OfflineAudioContext(1, Math.ceil((duration + 0.1) * 48000), 48000);
       Object.defineProperty(ctx, 'state', { value: 'running' });
       // 開始時刻がサンプル境界と重なると、丸め誤差だけで 1 サンプルずれるため避ける
-      Object.defineProperty(ctx, 'currentTime', { value: 0.0002 });
+      Object.defineProperty(ctx, 'currentTime', { value: 0.00021 });
       schedule(ctx);
       return (await ctx.startRendering()).getChannelData(0);
     };
@@ -66,7 +66,7 @@ async function auditTheme(page, theme) {
     for (const { theme, sound, script } of list) {
       const { exported } = await import(`data:text/javascript,${encodeURIComponent(script)}`);
       const resolved = engine.resolve(sound, theme);
-      const a = await render(resolved.duration, (ctx) => scheduleRecipe(ctx, ctx.destination, resolved, 0.0032));
+      const a = await render(resolved.duration, (ctx) => scheduleRecipe(ctx, ctx.destination, resolved, 0.00321));
       const b = await render(resolved.duration, (ctx) => exported(ctx));
       const scale = a.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
       errors.push(a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0) / scale);
@@ -84,7 +84,7 @@ const auditBursts = (page) =>
     const RealContext = window.AudioContext;
     const results = [];
     for (const theme of THEMES) {
-      for (const mix of [['complete'], ['error'], ['typing'], ['buttonPrimary'], ['complete', 'reminder', 'error', 'loaded', 'trash', 'mention']]) {
+      for (const mix of [['complete'], ['error'], ['typing'], ['buttonPrimary'], ['complete', 'reminder', 'error', 'loaded', 'trash', 'mention'], ['startup', 'levelUp', 'stamp', 'payment']]) {
         let ctx;
         window.AudioContext = class extends OfflineAudioContext {
           constructor() {
@@ -141,11 +141,12 @@ const auditLeaks = (page) =>
     Object.assign(AudioNode.prototype, { connect, disconnect });
     return { maxVoices, voices: engine.activeVoices, nodes: alive.size - fixed };
   });
+const { THEMES: themeNames } = await import('../src/sound-engine/catalog.ts');
 const report = await withBrowser(async (openPage) => {
   const [bursts, leaks, ...themes] = await Promise.all([
     openPage().then(auditBursts),
     openPage().then(auditLeaks),
-    ...['modern', 'organic', 'retro', 'cyberpunk'].map(async (theme) => auditTheme(await openPage(), theme)),
+    ...themeNames.map(async (theme) => auditTheme(await openPage(), theme)),
   ]);
   return { sounds: themes.flat(), bursts, leaks };
 });

@@ -1,4 +1,4 @@
-export const THEMES = ['modern', 'organic', 'retro', 'cyberpunk'] as const;
+export const THEMES = ['modern', 'organic', 'retro', 'cyberpunk', 'felt', 'mechanical'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 export const CATEGORIES = [
@@ -8,6 +8,11 @@ export const CATEGORIES = [
   { id: 'notification', label: '通知・アラート' },
   { id: 'transition', label: 'モーダル・遷移' },
   { id: 'drag', label: 'ドラッグ＆ドロップ' },
+  { id: 'input', label: '選択・入力' },
+  { id: 'document', label: '書類・手続き' },
+  { id: 'capture', label: '撮影・計時' },
+  { id: 'system', label: '接続・システム' },
+  { id: 'reward', label: 'お祝い・達成' },
   { id: 'misc', label: 'その他' },
 ] as const;
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
@@ -55,6 +60,36 @@ export const SOUNDS = define({
   copy: { label: 'コピー完了', category: 'misc', role: 'action' },
   loaded: { label: 'ローディング完了', category: 'misc', role: 'notice' },
   undo: { label: '元に戻す', category: 'misc', role: 'action' },
+
+  select: { label: '候補を選ぶ', category: 'input', role: 'action' },
+  increase: { label: '数を増やす', category: 'input', role: 'frequent' },
+  decrease: { label: '数を減らす', category: 'input', role: 'frequent' },
+  limit: { label: 'これ以上動かせない', category: 'input', role: 'action' },
+  reorder: { label: '並べ替え', category: 'input', role: 'action' },
+
+  stamp: { label: '押印・決裁', category: 'document', role: 'notice' },
+  reject: { label: '差し戻し', category: 'document', role: 'notice' },
+  pageTurn: { label: '紙をめくる', category: 'document', role: 'action' },
+  attach: { label: '添付', category: 'document', role: 'action' },
+  send: { label: '送信', category: 'document', role: 'action' },
+
+  shutter: { label: '撮影', category: 'capture', role: 'action' },
+  recordStart: { label: '録音・録画の開始', category: 'capture', role: 'notice' },
+  recordStop: { label: '録音・録画の停止', category: 'capture', role: 'notice' },
+  timerTick: { label: '秒読み', category: 'capture', role: 'frequent' },
+  timerEnd: { label: '時間切れ', category: 'capture', role: 'notice' },
+
+  startup: { label: '起動', category: 'system', role: 'triumph' },
+  shutdown: { label: '終了', category: 'system', role: 'notice' },
+  connect: { label: '接続', category: 'system', role: 'action' },
+  disconnect: { label: '切断', category: 'system', role: 'action' },
+  lock: { label: 'ロック', category: 'system', role: 'action' },
+  unlock: { label: 'ロック解除', category: 'system', role: 'action' },
+  refresh: { label: '更新・再読み込み', category: 'system', role: 'action' },
+
+  favorite: { label: 'お気に入り', category: 'reward', role: 'action' },
+  payment: { label: '支払い完了', category: 'reward', role: 'notice' },
+  levelUp: { label: 'レベルアップ', category: 'reward', role: 'triumph' },
 });
 export type SoundId = keyof typeof SOUNDS;
 

@@ -131,4 +131,58 @@ export const cyberpunk: Record<SoundId, Recipe> = {
   copy: { cutoff: 10000, layers: [spark(4200, 0.4), metal(B5, 1.41, 2, 0.32, 0.035), spark(5200, 0.35, 0.012, 0.06), metal(E6, 1.41, 2, 0.34, 0.08, 0.06)] },
   loaded: { cutoff: 10000, layers: [acid(E3, 220, 4600, 0.22, 0.3, { q: 11, attack: 0.05 }), metal(G4, 2, 3, 0.28, 0.16, 0.05), metal(B4, 2, 3, 0.3, 0.18, 0.13), metal(E5, 2, 3.5, 0.4, 0.36, 0.21)], echo: TIGHT },
   undo: { cutoff: 8000, layers: [metal(E5, 1.41, 3, 0.36, 0.06), metal(B4, 1.41, 3, 0.36, 0.07, 0.05), acid(G3, 3000, 300, 0.22, 0.13)] },
+
+  select: { cutoff: 10000, layers: [spark(5400, 0.45, 0.008), metal(1180, 1.41, 2.5, 0.4, 0.05), acid(E4, 2800, 500, 0.12, 0.04)] },
+  increase: { cutoff: 9000, layers: [{ ...metal(560, 1.41, 2.5, 0.4, 0.045), freqEnd: 940 }, spark(4600, 0.2, 0.008)] },
+  decrease: { cutoff: 7500, layers: [{ ...metal(880, 1.41, 2.5, 0.4, 0.045), freqEnd: 500 }, spark(3000, 0.2, 0.008)] },
+  limit: { cutoff: 3500, layers: [acid(E3, 1800, 500, 0.4, 0.05, { q: 7 }), acid(E3, 1800, 400, 0.4, 0.07, { at: 0.07, q: 7 }), metal(330, 1.06, 2, 0.2, 0.06)] },
+  reorder: { cutoff: 9000, layers: [spark(3600, 0.4, 0.01), metal(520, 2.1, 2.5, 0.32, 0.035), spark(4800, 0.4, 0.01, 0.06), metal(760, 2.1, 2.5, 0.34, 0.05, 0.06)] },
+
+  stamp: { cutoff: 5500, layers: [{ ...metal(420, 1.41, 4, 0.5, 0.13), freqEnd: 130 }, acid(E3, 2600, 260, 0.3, 0.11), spark(1600, 0.5, 0.025), spark(3200, 0.2, 0.02, 0.16)] },
+  reject: { cutoff: 5000, layers: [metal(E5, 1.41, 2.5, 0.34, 0.1), metal(B4, 1.41, 2.5, 0.36, 0.12, 0.1), acid(E3, 2400, 300, 0.36, 0.22, { at: 0.21, q: 7 })] },
+  pageTurn: { cutoff: 9000, layers: [beam(1200, 6000, 0.6, 0.03, 0.08), beam(5200, 1400, 0.5, 0.008, 0.08, 0.11)] },
+  attach: { cutoff: 9000, layers: [spark(3200, 0.45), metal(390, 1.41, 3, 0.34, 0.04), spark(5000, 0.45, 0.01, 0.07), metal(780, 1.41, 3, 0.36, 0.06, 0.07)] },
+  send: { cutoff: 10000, layers: [beam(700, 6500, 0.55, 0.06, 0.14), acid(E3, 400, 5600, 0.28, 0.18, { q: 11, freqEnd: E4 }), metal(E6, 1.41, 1.5, 0.16, 0.12, 0.14)], echo: TIGHT },
+
+  shutter: { cutoff: 10000, layers: [spark(5200, 0.8, 0.014), metal(900, 2.76, 4, 0.24, 0.03), spark(3400, 0.7, 0.02, 0.07), beam(3000, 6500, 0.16, 0.02, 0.06, 0.08)] },
+  recordStart: { cutoff: 8000, layers: [metal(E4, 2, 2.5, 0.36, 0.1), metal(B4, 2, 2.5, 0.42, 0.24, 0.1), acid(E3, 400, 2800, 0.12, 0.2, { at: 0.08 })] },
+  recordStop: { cutoff: 6500, layers: [metal(B4, 2, 2.5, 0.36, 0.1), metal(E4, 2, 2.5, 0.42, 0.24, 0.1), acid(E3, 2800, 300, 0.12, 0.2, { at: 0.08 })] },
+  timerTick: { cutoff: 8000, layers: [spark(3800, 0.4, 0.008), metal(1320, 1.41, 1.5, 0.35, 0.025)] },
+  timerEnd: { cutoff: 7000, layers: [metal(G5, 1.41, 2, 0.38, 0.09), metal(G5, 1.41, 2, 0.38, 0.09, 0.12), metal(B5, 1.41, 2, 0.4, 0.34, 0.24), acid(G4, 3000, 700, 0.14, 0.2, { at: 0.24 })] },
+
+  startup: {
+    cutoff: 10000,
+    layers: [
+      acid(E2, 160, 4200, 0.36, 1, { q: 10, attack: 0.2 }),
+      beam(400, 5200, 0.16, 0.3, 0.3),
+      metal(E4, 2, 3, 0.24, 0.5, 0.16),
+      metal(B4, 2, 3, 0.26, 0.5, 0.3),
+      metal(FS5, 2, 2.5, 0.24, 0.6, 0.44),
+      metal(B5, 2, 2, 0.22, 0.7, 0.58),
+    ],
+    echo: WIDE,
+  },
+  shutdown: { cutoff: 7000, layers: [acid(E3, 4200, 120, 0.36, 0.6, { q: 9, freqEnd: E2 }), metal(B4, 2, 2.5, 0.28, 0.2), metal(E4, 2, 2.5, 0.32, 0.4, 0.16)] },
+  connect: { cutoff: 9500, layers: [spark(4200, 0.35), metal(E4, 1.5, 3, 0.34, 0.05), metal(B4, 1.5, 3, 0.36, 0.06, 0.06), metal(FS5, 1.5, 2.5, 0.38, 0.13, 0.12)], echo: TIGHT },
+  disconnect: { cutoff: 7500, layers: [metal(FS5, 1.5, 2.5, 0.34, 0.05), metal(B4, 1.5, 3, 0.34, 0.06, 0.06), metal(E4, 1.5, 4, 0.38, 0.1, 0.12), acid(E3, 2600, 200, 0.2, 0.12, { at: 0.12 })] },
+  lock: { cutoff: 8000, layers: [spark(3000, 0.55, 0.014), metal(520, 2.76, 4, 0.3, 0.04), spark(2200, 0.6, 0.016, 0.065), metal(300, 1.41, 4, 0.4, 0.07, 0.065)] },
+  unlock: { cutoff: 9500, layers: [spark(2600, 0.5, 0.014), metal(330, 1.41, 4, 0.34, 0.045), acid(E3, 500, 5000, 0.24, 0.1, { at: 0.05, q: 11 }), metal(E5, 2.76, 2.5, 0.28, 0.12, 0.08)] },
+  refresh: { cutoff: 9500, layers: [beam(600, 5600, 0.5, 0.07, 0.14), acid(B2, 400, 4200, 0.24, 0.18, { q: 11, freqEnd: B3 }), metal(B5, 1.41, 1.5, 0.16, 0.07, 0.18)] },
+
+  favorite: { cutoff: 9500, layers: [{ ...metal(560, 1.5, 3, 0.36, 0.08), freqEnd: 1120 }, metal(E6, 1.5, 1.6, 0.36, 0.17, 0.07)], echo: TIGHT },
+  payment: { cutoff: 6500, layers: [spark(3600, 0.3), spark(3000, 0.3, 0.012, 0.05), metal(FS5, 1.41, 1.6, 0.34, 0.34, 0.1), metal(B5, 1.41, 1.4, 0.38, 0.36, 0.1), acid(E3, 700, 2600, 0.12, 0.2, { at: 0.1 })], echo: TIGHT },
+  levelUp: {
+    cutoff: 10000,
+    layers: [
+      metal(E4, 2, 3, 0.32, 0.12),
+      metal(G4, 2, 3, 0.32, 0.12, 0.07),
+      metal(B4, 2, 3, 0.32, 0.14, 0.14),
+      metal(E5, 2, 3, 0.34, 0.16, 0.21),
+      acid(E2, 220, 5200, 0.34, 0.8, { at: 0.3, q: 11, attack: 0.05 }),
+      metal(G5, 2, 3, 0.3, 0.6, 0.36),
+      metal(B5, 2, 2.2, 0.28, 0.7, 0.36),
+      beam(900, 6000, 0.16, 0.1, 0.2, 0.3),
+    ],
+    echo: WIDE,
+  },
 };

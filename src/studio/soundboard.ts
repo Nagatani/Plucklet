@@ -1,4 +1,4 @@
-import { CATEGORIES, isDefaultTweak, SOUND_IDS, SOUNDS, type SoundId, sounds } from '../sound-engine';
+import { CATEGORIES, isDefaultTweak, SOUND_IDS, SOUNDS, type SoundId, sounds, THEMES } from '../sound-engine';
 import { h, svgPath } from './dom';
 import { formatMs, KEY_OF } from './meta';
 import { getSelected, onSelect, select } from './state';
@@ -19,10 +19,11 @@ function createCard(id: SoundId): Card {
   const base = svgPath(WAVEFORM_VIEWBOX, '', 'wave');
   const played = svgPath(WAVEFORM_VIEWBOX, '', 'wave wave-played');
   const length = h('span', { class: 'mono card-length' });
+  const key = KEY_OF[id];
   const root = h(
     'button',
-    { class: 'card', attrs: { type: 'button', 'aria-keyshortcuts': KEY_OF[id] }, on: { click: () => audition(id) } },
-    h('span', { class: 'card-head' }, h('span', { class: 'card-label', text: SOUNDS[id].label }), h('kbd', { text: KEY_OF[id].toUpperCase() })),
+    { class: 'card', attrs: { type: 'button', 'aria-keyshortcuts': key }, on: { click: () => audition(id) } },
+    h('span', { class: 'card-head' }, h('span', { class: 'card-label', text: SOUNDS[id].label }), key && h('kbd', { text: key.toUpperCase() })),
     h('span', { class: 'card-wave' }, base, played),
     h('span', { class: 'card-foot' }, h('code', { text: id }), length),
   );
@@ -83,6 +84,6 @@ export function createSoundboard(): HTMLElement {
         h('div', { class: 'cards' }, ...SOUND_IDS.filter((sound) => SOUNDS[sound].category === id).map((sound) => cards.get(sound)!.root)),
       ),
     ),
-    h('p', { class: 'hint' }, h('kbd', { text: 'Shift' }), ' + ', h('kbd', { text: '1' }), '〜', h('kbd', { text: '4' }), ' でテーマ切り替え、', h('kbd', { text: 'Space' }), ' で選択中の音を再生、', h('kbd', { text: 'M' }), ' でミュート'),
+    h('p', { class: 'hint' }, h('kbd', { text: 'Shift' }), ' + ', h('kbd', { text: '1' }), '〜', h('kbd', { text: String(THEMES.length) }), ' でテーマ切り替え、', h('kbd', { text: 'Space' }), ' で選択中の音を再生、', h('kbd', { text: 'M' }), ' でミュート'),
   );
 }

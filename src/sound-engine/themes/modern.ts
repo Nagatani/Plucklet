@@ -114,4 +114,55 @@ export const modern: Record<SoundId, Recipe> = {
   copy: { cutoff: 7500, layers: [tick(3400, 0.25), body(A5, A5, 0.35, 0.04), tick(3800, 0.18, 0.012, 0.065), ...glass(E6, 0.065, 0.32, 0.12)] },
   loaded: { cutoff: 8000, layers: [...glass(D5, 0, 0.3, 0.25), ...glass(A5, 0.09, 0.32, 0.3), ...glass(E6, 0.18, 0.3, 0.5)] },
   undo: { cutoff: 5500, layers: [body(D6, A5, 0.32, 0.06), body(A5, D5, 0.4, 0.1, 0.055), tick(2400, 0.1)] },
+
+  select: { cutoff: 7500, layers: [tick(4200, 0.3, 0.008), body(D6, 1150, 0.4, 0.045), body(A6, 1740, 0.16, 0.04, 0.012)] },
+  increase: { cutoff: 7000, jitter: 0.01, layers: [body(700, 990, 0.45, 0.045), tick(3200, 0.12, 0.008)] },
+  decrease: { cutoff: 6000, jitter: 0.01, layers: [body(880, 590, 0.45, 0.045), tick(2400, 0.12, 0.008)] },
+  limit: { cutoff: 2600, layers: [body(350, 300, 0.5, 0.05), body(350, 280, 0.42, 0.07, 0.07), tick(900, 0.2, 0.015)] },
+  reorder: { cutoff: 7000, layers: [tick(3000, 0.3, 0.01), body(620, 740, 0.35, 0.035), tick(3400, 0.25, 0.01, 0.06), body(830, 990, 0.32, 0.045, 0.06)] },
+
+  stamp: { cutoff: 4000, layers: [body(460, 170, 0.6, 0.12), body(220, 110, 0.3, 0.1), tick(700, 0.5, 0.03), tick(1900, 0.12, 0.03, 0.16)] },
+  reject: { cutoff: 4500, layers: [...glass(FS5, 0, 0.36, 0.14), ...glass(D5, 0.11, 0.4, 0.18), body(A4, A4 * 0.9, 0.34, 0.24, 0.23)] },
+  pageTurn: { cutoff: 7000, layers: [air(1400, 5200, 0.4, 0.045, 0.09), { ...air(4400, 1500, 0.3, 0.012, 0.08), at: 0.12 }] },
+  attach: { cutoff: 7500, layers: [tick(2600, 0.35), body(520, 700, 0.3, 0.04), tick(3600, 0.4, 0.01, 0.075), body(D6, D6, 0.32, 0.05, 0.075)] },
+  send: { cutoff: 7500, layers: [air(900, 5200, 0.4, 0.05, 0.14), body(520, 1400, 0.3, 0.15), ...glass(E6, 0.13, 0.16, 0.16)] },
+
+  shutter: { cutoff: 9000, layers: [tick(4200, 0.6, 0.014), body(760, 520, 0.2, 0.025), tick(3000, 0.5, 0.018, 0.075), body(600, 420, 0.25, 0.03, 0.075)] },
+  recordStart: { cutoff: 7000, layers: [...glass(D5, 0, 0.36, 0.1), ...glass(A5, 0.1, 0.42, 0.26)] },
+  recordStop: { cutoff: 6000, layers: [...glass(A5, 0, 0.36, 0.1), ...glass(D5, 0.1, 0.42, 0.26)] },
+  timerTick: { cutoff: 5500, layers: [tick(2800, 0.35, 0.01), body(1480, 1400, 0.35, 0.028)] },
+  timerEnd: { cutoff: 7000, layers: [...glass(A5, 0, 0.38, 0.1), ...glass(A5, 0.13, 0.38, 0.1), ...glass(D6, 0.26, 0.42, 0.45)] },
+
+  startup: {
+    cutoff: 8000,
+    layers: [
+      { wave: 'triangle', freq: D4, gain: 0.2, attack: 0.06, decay: 1 },
+      ...glass(A4, 0.04, 0.26, 0.7),
+      ...glass(D5, 0.16, 0.28, 0.7),
+      ...glass(A5, 0.3, 0.3, 0.8),
+      ...glass(E6, 0.46, 0.24, 0.9),
+    ],
+  },
+  shutdown: { cutoff: 6000, layers: [...glass(E6, 0, 0.26, 0.3), ...glass(A5, 0.13, 0.3, 0.36), ...glass(D5, 0.28, 0.36, 0.6)] },
+  connect: { cutoff: 7500, layers: [tick(3000, 0.2), body(D5, D5, 0.36, 0.04), ...glass(A5, 0.06, 0.36, 0.08), ...glass(E6, 0.12, 0.28, 0.16)] },
+  disconnect: { cutoff: 5500, layers: [body(E6, E6, 0.26, 0.04), ...glass(A5, 0.06, 0.34, 0.08), body(D5, D5 * 0.9, 0.42, 0.13, 0.12)] },
+  lock: { cutoff: 5500, layers: [tick(2000, 0.4, 0.014), body(520, 400, 0.4, 0.045), tick(3000, 0.45, 0.01, 0.065), body(390, 330, 0.4, 0.055, 0.065)] },
+  unlock: { cutoff: 7000, layers: [tick(3000, 0.4, 0.01), body(400, 520, 0.36, 0.04), body(660, 980, 0.4, 0.06, 0.06), ...glass(D6, 0.09, 0.2, 0.14)] },
+  refresh: { cutoff: 6500, layers: [air(700, 3800, 0.36, 0.08, 0.16), body(A4, A5, 0.24, 0.2), body(D6, D6, 0.16, 0.06, 0.2)] },
+
+  favorite: { cutoff: 8000, layers: [body(620, 1240, 0.42, 0.07), ...glass(FS6, 0.06, 0.34, 0.2), ...glass(A6, 0.12, 0.16, 0.2)] },
+  payment: { cutoff: 8500, layers: [tick(3600, 0.15), ...glass(B5, 0, 0.34, 0.1), ...glass(E6, 0.085, 0.42, 0.45), ...glass(B5, 0.085, 0.16, 0.4)] },
+  levelUp: {
+    cutoff: 9000,
+    layers: [
+      ...glass(D5, 0, 0.3, 0.14),
+      ...glass(FS5, 0.065, 0.3, 0.14),
+      ...glass(A5, 0.13, 0.3, 0.16),
+      ...glass(D6, 0.195, 0.34, 0.2),
+      ...glass(A5, 0.3, 0.24, 0.12),
+      ...glass(FS6, 0.38, 0.34, 0.75),
+      ...glass(D6, 0.38, 0.24, 0.7),
+      { wave: 'triangle', freq: A4, at: 0.38, gain: 0.16, attack: 0.02, decay: 0.6 },
+    ],
+  },
 };
