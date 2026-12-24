@@ -69,6 +69,15 @@ describe('初期化', () => {
     expect(context().sources.length > 0).toBe(plays);
   });
 
+  it('音声をまとめて計算する端末では、その分だけ先に予約する', () => {
+    const engine = new SoundEngine();
+    engine.play('hover');
+    Object.assign(context(), { baseLatency: 0.02 });
+    engine.play('success');
+    expect(Math.min(...context().sources.map((source) => source.startTime!))).toBeCloseTo(1.003);
+    expect(context().sources.at(-1)!.startTime).toBeGreaterThanOrEqual(1.023);
+  });
+
   it('dispose 後の再生で作り直す', async () => {
     const engine = new SoundEngine();
     engine.play('success');

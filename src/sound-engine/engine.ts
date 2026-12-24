@@ -14,7 +14,10 @@ const RETRIGGER_GUARD = 0.02;
  * ユーザー操作のあとなら、待つ原因は Bluetooth などの起動の遅さなので長めに許す。
  */
 const STALE_AFTER = { blocked: 300, activated: 1000 };
-/** 予約が過去にならないための余裕（秒） */
+/**
+ * 予約が過去にならないための余裕（秒）。音声は `baseLatency` ぶんずつまとめて計算されるので、実際にはそれも足す。
+ * 足りないと音の頭が欠ける。
+ */
 const LOOKAHEAD = 0.003;
 
 const LIMITER = { threshold: -6, ratio: 20, attack: 0.001, release: 0.08 };
@@ -237,7 +240,7 @@ export class SoundEngine {
       level: LEVELS[this.#theme][sound],
       detune: 1 + (recipe.jitter ?? 0) * (Math.random() * 2 - 1),
     });
-    const voice = scheduleRecipe(ctx, this.#master, resolved, now + LOOKAHEAD, () => this.#voices.delete(voice));
+    const voice = scheduleRecipe(ctx, this.#master, resolved, now + (ctx.baseLatency || 0) + LOOKAHEAD, () => this.#voices.delete(voice));
     this.#voices.add(voice);
     this.#emit('play', { sound, duration: resolved.duration });
     return true;

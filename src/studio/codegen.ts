@@ -199,7 +199,7 @@ ${layers.map((layer) => `    ${object(layer)},`).join('\n')}
   lowpass.connect(output).connect(ctx.destination);
 
   // 作ったばかりの AudioContext では、音の頭が欠けないよう余裕を持って予約する
-  const now = ctx.currentTime + (ctx.currentTime === 0 ? 0.05 : 0.003);
+  const now = ctx.currentTime + (ctx.currentTime === 0 ? 0.05 : (ctx.baseLatency || 0) + 0.003);
   const nodes: AudioNode[] = [lowpass, output];
   const sources: AudioScheduledSourceNode[] = [];
   let started = 0;
