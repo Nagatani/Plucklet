@@ -40,14 +40,19 @@ describe('初期化', () => {
     expect(context().sources.length).toBeGreaterThan(0);
   });
 
-  it('許可まで時間がかかった再生要求は捨てる', async () => {
+  it.each([
+    { hasBeenActive: false, wait: 600, plays: false },
+    { hasBeenActive: true, wait: 600, plays: true },
+    { hasBeenActive: true, wait: 1500, plays: false },
+  ])('操作済み=$hasBeenActive で $wait ms 待った再生要求 → 鳴る=$plays', async ({ hasBeenActive, wait, plays }) => {
     vi.useFakeTimers();
+    vi.stubGlobal('navigator', { userActivation: { hasBeenActive } });
     FakeAudioContext.initialState = 'suspended';
     const engine = new SoundEngine();
     engine.play('hover');
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(wait);
     await context().allow();
-    expect(context().sources).toHaveLength(0);
+    expect(context().sources.length > 0).toBe(plays);
   });
 
   it('dispose 後の再生で作り直す', async () => {

@@ -2,6 +2,7 @@
 // --screenshots <dir> を付けると各画面の画像も保存する。
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
 import { join } from 'node:path';
 import { withBrowser } from './browser.mjs';
 
@@ -47,6 +48,52 @@ const scenarios = {
     const idle = await pixels();
     await page.waitForTimeout(100);
     assert.equal(await pixels(), idle, '無音なら描画が止まる');
+  },
+
+  async 最初の1音(open) {
+    // 起動直後の音の頭が欠けず、2 回目と同じ大きさで鳴ること
+    const page = await open('');
+    await page.evaluate(async () => {
+      const { sounds } = await import('/src/sound-engine/index.ts');
+      window.peaks = [];
+      sounds.on('play', () => {
+        const analyser = sounds.createAnalyser({ fftSize: 16384 });
+        setTimeout(() => {
+          const samples = new Float32Array(16384);
+          analyser.getFloatTimeDomainData(samples);
+          window.peaks.push(Math.max(...samples));
+        }, 250);
+      });
+    });
+    for (let i = 0; i < 2; i++) {
+      await page.locator('.card').first().click();
+      await page.waitForTimeout(450);
+    }
+    // 再生のたびにピークは 1 割ほど揺れるので、それを超える差だけを問題とする
+    const [first, second] = await page.evaluate('window.peaks');
+    assert.ok(second > 0.1 && Math.abs(first / second - 1) < 0.15, `1 音目 ${first} / 2 音目 ${second}`);
+    // 書き出した関数も、作ったばかりの AudioContext で頭が欠けない
+    const code = await page.evaluate(`import('/src/studio/export.ts').then((m) => m.codeFor('buttonPrimary'))`);
+    const exported = await page.evaluate(async (script) => {
+      const { exported: play } = await import(`data:text/javascript,${encodeURIComponent(script)}`);
+      const ctx = new AudioContext();
+      const analyser = new AnalyserNode(ctx, { fftSize: 16384 });
+      Object.defineProperty(ctx, 'destination', { value: analyser });
+      play(ctx);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const samples = new Float32Array(16384);
+      analyser.getFloatTimeDomainData(samples);
+      return Math.max(...samples) * 0.8; // マスター音量ぶんを揃える
+    }, stripTypeScriptTypes(code).replace(/function \w+/, 'function exported'));
+    assert.ok(Math.abs(exported / second - 1) < 0.15, `書き出した関数 ${exported} / エンジン ${second}`);
+
+    // 鳴り終わったあとも波形の形が残る
+    const top = await page.locator('canvas').evaluate((c) => {
+      const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      const index = data.findIndex((v, i) => i % 4 === 2 && v > 200 && data[i - 2] < 180 && data[i + 1] > 60);
+      return Math.floor(index / 4 / c.width) / c.height;
+    });
+    assert.ok(top < 0.4, `残った波形が平ら: ${top}`);
   },
 
   async 調整とリセット(open) {

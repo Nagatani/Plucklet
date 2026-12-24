@@ -1,4 +1,5 @@
 // Vite の開発サーバーと Chrome を立ち上げ、ページ内でコアモジュールを直接動かすための共通処理。
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
@@ -7,7 +8,7 @@ import { createServer } from 'vite';
  * @template T @param {(openPage: (path?: string, options?: import('playwright-core').BrowserContextOptions) => Promise<import('playwright-core').Page>) => Promise<T>} run
  */
 export async function withBrowser(run) {
-  const server = await createServer({ logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
+  const server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
   await server.listen();
   const url = server.resolvedUrls?.local[0];
   if (!url) throw new Error('開発サーバーの URL を取得できませんでした');

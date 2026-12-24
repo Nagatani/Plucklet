@@ -124,8 +124,10 @@ export function createVisualizer(): HTMLElement {
     for (const value of time) peak = Math.max(peak, Math.abs(value));
     readBars(analyser.context.sampleRate);
     const points = scopePoints();
-    if (peak > loudest) {
-      loudest = peak;
+    // 音が窓の端に入った瞬間ではなく、画面に最も大きく映る瞬間を残す
+    const energy = points.reduce((sum, value) => sum + value * value, 0);
+    if (energy > loudest) {
+      loudest = energy;
       heldScope = points;
     }
     bars.forEach((value, i) => (heldBars[i] = Math.max(heldBars[i]!, value)));

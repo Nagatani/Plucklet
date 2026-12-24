@@ -55,7 +55,7 @@ async function auditTheme(page, theme) {
     const { SoundEngine, scheduleRecipe } = await import('/src/sound-engine/index.ts');
     const engine = new SoundEngine();
     const render = async (duration, schedule) => {
-      const ctx = new OfflineAudioContext(1, Math.ceil((duration + 0.05) * 48000), 48000);
+      const ctx = new OfflineAudioContext(1, Math.ceil((duration + 0.1) * 48000), 48000);
       Object.defineProperty(ctx, 'state', { value: 'running' });
       schedule(ctx);
       return (await ctx.startRendering()).getChannelData(0);

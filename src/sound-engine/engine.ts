@@ -9,12 +9,20 @@ import type { ResolvedRecipe, Tweak } from './types';
 
 /** 同じ音をこれより短い間隔で重ねない（秒） */
 const RETRIGGER_GUARD = 0.02;
-/** resume() の待ちがこれを超えた再生要求は捨てる（ミリ秒） */
-const STALE_AFTER = 300;
+/**
+ * resume() の待ちがこれを超えた再生要求は捨てる（ミリ秒）。
+ * ユーザー操作のあとなら、待つ原因は Bluetooth などの起動の遅さなので長めに許す。
+ */
+const STALE_AFTER = { blocked: 300, activated: 1000 };
 /** 予約が過去にならないための余裕（秒） */
 const LOOKAHEAD = 0.003;
 
-const LIMITER = { threshold: -6, ratio: 20 };
+const LIMITER = { threshold: -6, ratio: 20, release: 0.08 };
+/**
+ * DynamicsCompressor は音を絞った状態から始まり、release に応じて元へ戻る。
+ * 最初の 1 音が小さくならないよう、起動直後だけ release を短くし、戻り切るまで発音を待つ（秒）。
+ */
+const LIMITER_WARM_UP = { release: 0.001, until: 0.05, firstSound: 0.03 };
 // DynamicsCompressor が仕様で自動付加するメイクアップゲイン（ニー 0 のとき）を打ち消す
 const LIMITER_MAKEUP = 10 ** ((0.6 * LIMITER.threshold * (1 - 1 / LIMITER.ratio)) / 20);
 
@@ -154,9 +162,10 @@ export class SoundEngine {
     if (ctx.state === 'running') return this.#start(ctx, sound);
 
     const requestedAt = Date.now();
+    const limit = globalThis.navigator?.userActivation?.hasBeenActive ? STALE_AFTER.activated : STALE_AFTER.blocked;
     ctx.resume().then(
       () => {
-        if (Date.now() - requestedAt <= STALE_AFTER && !this.#muted) this.#start(ctx, sound);
+        if (Date.now() - requestedAt <= limit && !this.#muted) this.#start(ctx, sound);
       },
       () => undefined,
     );
@@ -220,7 +229,7 @@ export class SoundEngine {
       level: LEVELS[this.#theme][sound],
       detune: 1 + (recipe.jitter ?? 0) * (Math.random() * 2 - 1),
     });
-    const voice = scheduleRecipe(ctx, this.#master, resolved, now + LOOKAHEAD, () => this.#voices.delete(voice));
+    const voice = scheduleRecipe(ctx, this.#master, resolved, Math.max(now + LOOKAHEAD, LIMITER_WARM_UP.firstSound), () => this.#voices.delete(voice));
     this.#voices.add(voice);
     this.#emit('play', { sound, duration: resolved.duration });
     return true;
@@ -245,7 +254,8 @@ export class SoundEngine {
     limiter.ratio.value = LIMITER.ratio;
     limiter.knee.value = 0;
     limiter.attack.value = 0.001;
-    limiter.release.value = 0.08;
+    limiter.release.setValueAtTime(LIMITER_WARM_UP.release, 0);
+    limiter.release.setValueAtTime(LIMITER.release, LIMITER_WARM_UP.until);
     const output = ctx.createGain();
     output.gain.value = LIMITER_MAKEUP;
     master.connect(limiter).connect(output).connect(ctx.destination);
