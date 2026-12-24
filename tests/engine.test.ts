@@ -78,6 +78,12 @@ describe('初期化', () => {
     expect(context().sources.at(-1)!.startTime).toBeGreaterThanOrEqual(1.023);
   });
 
+  it('起動直後は時計が一気に進むので、余裕を多めに取る', () => {
+    FakeAudioContext.initialTime = 0.02;
+    new SoundEngine().play('success');
+    expect(context().sources[0]!.startTime).toBeCloseTo(0.068);
+  });
+
   it('dispose 後の再生で作り直す', async () => {
     const engine = new SoundEngine();
     engine.play('success');

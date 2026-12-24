@@ -55,13 +55,19 @@ const scenarios = {
     const page = await open('');
     await page.evaluate(async () => {
       const { sounds } = await import('/src/sound-engine/index.ts');
-      window.peaks = [];
+      // 頭が 1.5 ms でも欠けると長さに表れる。ピークは欠けなくても 2 割ほど揺れるので、大きさの目安にだけ使う
+      window.measure = (samples, rate, gain = 1) => {
+        const level = samples.map((v) => Math.abs(v * gain));
+        const heard = (v) => v > 1e-4;
+        return { ms: ((level.findLastIndex(heard) - level.findIndex(heard)) / rate) * 1000, peak: Math.max(...level) };
+      };
+      window.heard = [];
       sounds.on('play', () => {
         const analyser = sounds.createAnalyser({ fftSize: 16384 });
         setTimeout(() => {
           const samples = new Float32Array(16384);
           analyser.getFloatTimeDomainData(samples);
-          window.peaks.push(Math.max(...samples));
+          window.heard.push(window.measure(samples, sounds.context.sampleRate));
         }, 250);
       });
     });
@@ -69,9 +75,10 @@ const scenarios = {
       await page.locator('.card').first().click();
       await page.waitForTimeout(450);
     }
-    // 再生のたびにピークは 1 割ほど揺れるので、それを超える差だけを問題とする
-    const [first, second] = await page.evaluate('window.peaks');
-    assert.ok(second > 0.1 && Math.abs(first / second - 1) < 0.15, `1 音目 ${first} / 2 音目 ${second}`);
+    const [first, second] = await page.evaluate('window.heard');
+    const assertWhole = (name, { ms, peak }) => assert.ok(ms > 63 && peak > 0.17 && peak < 0.28, `${name}が欠けている: ${ms} ms / ピーク ${peak}`);
+    assertWhole('1 音目', first);
+    assertWhole('2 音目', second);
     // 書き出した関数も、作ったばかりの AudioContext で頭が欠けない
     const code = await page.evaluate(`import('/src/studio/export.ts').then((m) => m.codeFor('buttonPrimary'))`);
     const exported = await page.evaluate(async (script) => {
@@ -83,9 +90,9 @@ const scenarios = {
       await new Promise((resolve) => setTimeout(resolve, 250));
       const samples = new Float32Array(16384);
       analyser.getFloatTimeDomainData(samples);
-      return Math.max(...samples) * 0.8; // マスター音量ぶんを揃える
+      return window.measure(samples, ctx.sampleRate, 0.8); // マスター音量ぶんを揃える
     }, stripTypeScriptTypes(code).replace(/function \w+/, 'function exported'));
-    assert.ok(Math.abs(exported / second - 1) < 0.15, `書き出した関数 ${exported} / エンジン ${second}`);
+    assertWhole('書き出した関数', exported);
 
     // 鳴り終わったあとも波形の形が残る
     const top = await page.locator('canvas').evaluate((c) => {

@@ -19,6 +19,11 @@ const STALE_AFTER = { blocked: 300, activated: 1000 };
  * 足りないと音の頭が欠ける。
  */
 const LOOKAHEAD = 0.003;
+/**
+ * 起動直後は音声の時計が数十ミリ秒ぶん一気に進むので、余裕を多めに足す。
+ * 急に減らすと続けて鳴らした音が重なるため、`until` 秒にかけて少しずつ 0 にする。
+ */
+const START_UP = { extra: 0.05, until: 0.2 };
 
 const LIMITER = { threshold: -6, ratio: 20, attack: 0.001, release: 0.08 };
 /**
@@ -240,7 +245,7 @@ export class SoundEngine {
       level: LEVELS[this.#theme][sound],
       detune: 1 + (recipe.jitter ?? 0) * (Math.random() * 2 - 1),
     });
-    const voice = scheduleRecipe(ctx, this.#master, resolved, now + (ctx.baseLatency || 0) + LOOKAHEAD, () => this.#voices.delete(voice));
+    const voice = scheduleRecipe(ctx, this.#master, resolved, now + (ctx.baseLatency || 0) + LOOKAHEAD + START_UP.extra * Math.max(0, 1 - now / START_UP.until), () => this.#voices.delete(voice));
     this.#voices.add(voice);
     this.#emit('play', { sound, duration: resolved.duration });
     return true;
