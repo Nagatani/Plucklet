@@ -2,7 +2,10 @@
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
-/** @template T @param {(page: import('playwright-core').Page, url: string) => Promise<T>} run */
+/**
+ * `run` には、互いに独立したページを開く関数を渡す。並列に使ってよい。
+ * @template T @param {(openPage: () => Promise<import('playwright-core').Page>) => Promise<T>} run
+ */
 export async function withBrowser(run) {
   const server = await createServer({ logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
   await server.listen();
@@ -12,12 +15,16 @@ export async function withBrowser(run) {
     channel: process.env.PLUCKLET_BROWSER ?? 'chrome',
     args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'],
   });
-  try {
-    const page = await browser.newPage();
+  const openPage = async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
     page.on('console', (m) => m.type() === 'warning' && console.warn(m.text()));
     page.on('pageerror', (e) => console.error(e));
     await page.goto(new URL('scripts/blank.html', url).href);
-    return await run(page, url);
+    return page;
+  };
+  try {
+    return await run(openPage);
   } finally {
     await browser.close();
     await server.close();

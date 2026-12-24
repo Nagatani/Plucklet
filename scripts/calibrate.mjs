@@ -2,8 +2,8 @@
 import { writeFile } from 'node:fs/promises';
 import { withBrowser } from './browser.mjs';
 
-const levels = await withBrowser((page) =>
-  page.evaluate(async () => {
+const levels = await withBrowser(async (openPage) =>
+  (await openPage()).evaluate(async () => {
     const { RECIPES, SOUNDS, renderRecipe, resolveRecipe } = await import('/src/sound-engine/index.ts');
     const { loudness, peak, SAMPLE_RATE, TARGETS } = await import('/scripts/loudness.js');
     const MAX_PEAK = 0.5;

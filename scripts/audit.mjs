@@ -8,42 +8,41 @@ import { withBrowser } from './browser.mjs';
 
 const verbose = process.argv.includes('--verbose');
 
-const report = await withBrowser(async (page) => {
-  const sounds = await page.evaluate(async () => {
+/** 1 テーマぶんの音を 1 つずつ検査する */
+async function auditTheme(page, theme) {
+  const sounds = await page.evaluate(async (theme) => {
     const { RECIPES, SOUNDS, SoundEngine, renderRecipe } = await import('/src/sound-engine/index.ts');
     const { generateCode } = await import('/src/studio/codegen.ts');
     const { loudness, peak, SAMPLE_RATE, TARGETS } = await import('/scripts/loudness.js');
     const engine = new SoundEngine();
     const rows = [];
-    for (const [theme, recipes] of Object.entries(RECIPES)) {
-      for (const sound of Object.keys(recipes)) {
-        const resolved = engine.resolve(sound, theme);
-        const samples = (await renderRecipe(resolved, SAMPLE_RATE)).getChannelData(0);
-        const max = peak(samples);
-        let extremePeak = 0;
-        for (const tweak of [{ volume: 2 }, { volume: 2, cutoff: 4 }, { volume: 2, cutoff: 0.1 }, { volume: 2, pitch: 0.25 }, { volume: 2, pitch: 4, decay: 4 }]) {
-          engine.setTweak(sound, { pitch: 1, decay: 1, cutoff: 1, ...tweak }, theme);
-          const p = peak((await renderRecipe(engine.resolve(sound, theme), SAMPLE_RATE)).getChannelData(0));
-          extremePeak = Math.max(extremePeak, Number.isFinite(p) ? p : Infinity);
-        }
-        engine.resetTweak(sound, theme);
-        rows.push({
-          theme,
-          sound,
-          ms: Math.round(resolved.duration * 1000),
-          error: loudness(samples) - TARGETS[SOUNDS[sound].role],
-          peak: max,
-          extremePeak,
-          first: Math.abs(samples[0]) / max,
-          // 最初の 0.1 ms でピークの何割まで跳ねるか
-          onset: peak(samples.slice(0, 5)) / max,
-          last: peak(samples.slice(-48)) / max,
-          code: generateCode(resolved, { name: 'exported', description: sound }),
-        });
+    for (const sound of Object.keys(RECIPES[theme])) {
+      const resolved = engine.resolve(sound, theme);
+      const samples = (await renderRecipe(resolved, SAMPLE_RATE)).getChannelData(0);
+      const max = peak(samples);
+      let extremePeak = 0;
+      for (const tweak of [{ volume: 2 }, { volume: 2, cutoff: 4 }, { volume: 2, cutoff: 0.1 }, { volume: 2, pitch: 0.25 }, { volume: 2, pitch: 4, decay: 4 }]) {
+        engine.setTweak(sound, { pitch: 1, decay: 1, cutoff: 1, ...tweak }, theme);
+        const p = peak((await renderRecipe(engine.resolve(sound, theme), SAMPLE_RATE)).getChannelData(0));
+        extremePeak = Math.max(extremePeak, Number.isFinite(p) ? p : Infinity);
       }
+      engine.resetTweak(sound, theme);
+      rows.push({
+        theme,
+        sound,
+        ms: Math.round(resolved.duration * 1000),
+        error: loudness(samples) - TARGETS[SOUNDS[sound].role],
+        peak: max,
+        extremePeak,
+        first: Math.abs(samples[0]) / max,
+        // 最初の 0.1 ms でピークの何割まで跳ねるか
+        onset: peak(samples.slice(0, 5)) / max,
+        last: peak(samples.slice(-48)) / max,
+        code: generateCode(resolved, { name: 'exported', description: sound }),
+      });
     }
     return rows;
-  });
+  }, theme);
 
   const scripts = sounds.map(({ code }) => stripTypeScriptTypes(code));
   const codeErrors = await page.evaluate(async (list) => {
@@ -65,10 +64,13 @@ const report = await withBrowser(async (page) => {
       errors.push(a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0) / scale);
     }
     return errors;
-  }, sounds.map(({ theme, sound }, i) => ({ theme, sound, script: scripts[i] })));
+  }, sounds.map(({ sound }, i) => ({ theme, sound, script: scripts[i] })));
+  return sounds.map((row, i) => ({ ...row, codeError: codeErrors[i] }));
+}
 
-  // 25 ms 間隔で 2 秒間連打し、エンジンのリミッター通過後の波形を調べる
-  const bursts = await page.evaluate(async () => {
+/** 25 ms 間隔で 2 秒間連打し、エンジンのリミッター通過後の波形を調べる */
+const auditBursts = (page) =>
+  page.evaluate(async () => {
     const { SoundEngine, THEMES } = await import('/src/sound-engine/index.ts');
     const { peak } = await import('/scripts/loudness.js');
     const RealContext = window.AudioContext;
@@ -101,8 +103,9 @@ const report = await withBrowser(async (page) => {
     return results;
   });
 
-  // 実時間の AudioContext で連打し、鳴り終わったあとにノードが残らないことを確かめる
-  const leaks = await page.evaluate(async () => {
+/** 実時間の AudioContext で連打し、鳴り終わったあとにノードが残らないことを確かめる */
+const auditLeaks = (page) =>
+  page.evaluate(async () => {
     const { SoundEngine, SOUND_IDS, THEMES } = await import('/src/sound-engine/index.ts');
     const alive = new Set();
     const { connect, disconnect } = AudioNode.prototype;
@@ -129,23 +132,29 @@ const report = await withBrowser(async (page) => {
     Object.assign(AudioNode.prototype, { connect, disconnect });
     return { maxVoices, voices: engine.activeVoices, nodes: alive.size - fixed };
   });
-  return { sounds, codeErrors, bursts, leaks };
+const report = await withBrowser(async (openPage) => {
+  const [bursts, leaks, ...themes] = await Promise.all([
+    openPage().then(auditBursts),
+    openPage().then(auditLeaks),
+    ...['modern', 'organic', 'retro', 'cyberpunk'].map(async (theme) => auditTheme(await openPage(), theme)),
+  ]);
+  return { sounds: themes.flat(), bursts, leaks };
 });
 
 const failures = [];
 const check = (ok, message) => ok || failures.push(message);
 const f = (value, digits = 3) => value.toFixed(digits);
 
-report.sounds.forEach((row, i) => {
+for (const row of report.sounds) {
   const name = `${row.theme}/${row.sound}`;
   check(Math.abs(row.error) <= 1, `${name}: 音量が目標から ${f(row.error, 1)} dB ずれている`);
   check(row.peak <= 0.505, `${name}: ピーク ${f(row.peak)}`);
   check(row.first < 0.001 && row.onset < 0.2, `${name}: 立ち上がりに段差 ${f(row.onset)}`);
   check(row.last < 0.001, `${name}: 終端が 0 になっていない ${f(row.last, 5)}`);
   check(Number.isFinite(row.extremePeak), `${name}: 微調整の端で発散する`);
-  check(report.codeErrors[i] < 0.01, `${name}: 書き出しコードの波形差 ${f(report.codeErrors[i], 4)}`);
-  if (verbose) console.log(name.padEnd(28), `${row.ms}ms`.padStart(7), `peak ${f(row.peak)}`, `max-tweak ${f(row.extremePeak)}`, `onset ${f(row.onset)}`, `code ${f(report.codeErrors[i], 5)}`);
-});
+  check(row.codeError < 0.01, `${name}: 書き出しコードの波形差 ${f(row.codeError, 4)}`);
+  if (verbose) console.log(name.padEnd(28), `${row.ms}ms`.padStart(7), `peak ${f(row.peak)}`, `max-tweak ${f(row.extremePeak)}`, `onset ${f(row.onset)}`, `code ${f(row.codeError, 5)}`);
+}
 for (const { theme, mix, peak } of report.bursts) {
   check(peak < 1, `${theme} の連打（${mix}）が割れる: ${f(peak)}`);
   if (verbose) console.log('burst', theme, mix, f(peak));
@@ -159,7 +168,7 @@ console.log(`検査した音: ${report.sounds.length}`);
 console.log(`音量の目標とのずれ（最大）: ${f(worst(report.sounds.map((s) => Math.abs(s.error))), 2)} dB`);
 console.log(`単音のピーク（最大）: ${f(worst(report.sounds.map((s) => s.peak)))} / 微調整の端: ${f(worst(report.sounds.map((s) => s.extremePeak)))}`);
 console.log(`連打時のピーク（最大）: ${f(worst(report.bursts.map((b) => b.peak)))}`);
-console.log(`書き出しコードの波形差（最大）: ${f(worst(report.codeErrors), 5)}`);
+console.log(`書き出しコードの波形差（最大）: ${f(worst(report.sounds.map((s) => s.codeError)), 5)}`);
 console.log(`連打後に残ったノード: ${leaks.nodes}（最大同時発音 ${leaks.maxVoices}）`);
 if (failures.length > 0) {
   console.error(`\n${failures.length} 件の問題:\n${failures.map((m) => `  - ${m}`).join('\n')}`);
