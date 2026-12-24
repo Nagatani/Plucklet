@@ -6,6 +6,12 @@
   "private": true,
   "repository": { "type": "git", "url": "git+https://github.com/Nagatani/Plucklet.git" },
   "type": "module",
+  "sideEffects": ["./src/studio/**"],
+  "exports": {
+    ".": "./src/sound-engine/index.ts",
+    "./catalog": "./src/sound-engine/catalog.ts",
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=22.13"
   },

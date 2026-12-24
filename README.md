@@ -53,6 +53,14 @@ saveButton.addEventListener('click', () => play('success'));
 > ブラウザの制限により、ページを開いてから最初のクリックやキー入力があるまで音は鳴りません。
 > それより前に呼ばれた `play()` は、あとでまとめて鳴ることのないよう捨てられます。
 
+モノレポ（npm / pnpm の workspaces や git submodule）に置いた場合は、コピーせずにパッケージ名でも読み込めます。
+TypeScript のまま公開しているので、Vite などのバンドラーが必要です。
+
+```ts
+import { play } from 'plucklet';
+import { SOUNDS } from 'plucklet/catalog'; // 一覧だけ（音源は含まない）
+```
+
 ### 音量とミュート
 
 ```ts
