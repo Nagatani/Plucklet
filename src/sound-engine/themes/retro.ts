@@ -7,6 +7,7 @@ const C3 = 130.81;
 const G3 = 196;
 const C4 = 261.63;
 const E4 = 329.63;
+const FS4 = 369.99;
 const G4 = 392;
 const A4 = 440;
 const C5 = 523.25;
@@ -128,4 +129,51 @@ export const retro: Record<SoundId, Recipe> = {
   copy: { cutoff: 8500, layers: [chip('square', [E6], 1, 0.34, 0.035), chip('square', [E6, A5 * 2], 1, 0.36, 0.09, 0.07)] },
   loaded: { cutoff: 8500, layers: [chip('square', [G5, A5, C6, D6], 3, 0.34, 0.05), chip('square', [G6], 1, 0.36, 0.24, 0.2), chip('triangle', [G4, A4, C5], 4, 0.4, 0.26)] },
   undo: { cutoff: 7000, layers: [chip('pulse25', [C6, A5, G5, E5], 2, 0.38, 0.06)] },
+
+  select: { cutoff: 8000, layers: [chip('pulse25', [G5, D6], 1, 0.4, 0.05)] },
+  increase: { cutoff: 7000, layers: [chip('pulse25', [C5, G5], 1, 0.38, 0.03)] },
+  decrease: { cutoff: 6500, layers: [chip('pulse25', [G5, C5], 1, 0.38, 0.03)] },
+  limit: { cutoff: 4500, layers: [chip('square', [C4], 2, 0.36, 0.035), chip('square', [C4], 2, 0.36, 0.05, 0.07)] },
+  reorder: { cutoff: 7500, layers: [chip('pulse12', [E5, G5], 1, 0.38, 0.03), chip('pulse12', [A5, C6], 1, 0.38, 0.045, 0.06)] },
+
+  stamp: { cutoff: 5500, layers: [slide('triangle', 620, 140, 0.55, 0.03, 0.09), noise(2600, 0.4, 0.02, 0.07), chip('square', [C5, G5], 1, 0.16, 0.06, 0.12)] },
+  reject: { cutoff: 5000, layers: [chip('square', [E5], 4, 0.34, 0.05), chip('square', [C5], 4, 0.34, 0.05, 0.11), chip('square', [G4, FS4], 4, 0.36, 0.16, 0.22)] },
+  pageTurn: { cutoff: 8000, layers: [noise(5000, 0.3, 0.015, 0.045), noise(9000, 0.34, 0.015, 0.05, 0.05), noise(4000, 0.24, 0.01, 0.05, 0.12)] },
+  attach: { cutoff: 7500, layers: [chip('square', [G4], 1, 0.36, 0.03), chip('square', [D5, G5], 1, 0.36, 0.05, 0.06)] },
+  send: { cutoff: 8000, layers: [chip('pulse12', [C5, E5, G5, C6, E6, G6], 1, 0.38, 0.07), noise(8000, 0.12, 0.04, 0.1)] },
+
+  shutter: { cutoff: 8500, layers: [noise(11000, 0.42, 0.006, 0.02), chip('square', [C6], 1, 0.14, 0.015), noise(6000, 0.42, 0.01, 0.035, 0.07)] },
+  recordStart: { cutoff: 7500, layers: [chip('square', [C5], 1, 0.34, 0.06), chip('square', [G5], 4, 0.36, 0.14, 0.1)] },
+  recordStop: { cutoff: 7000, layers: [chip('square', [G5], 1, 0.34, 0.06), chip('square', [C5], 4, 0.36, 0.14, 0.1)] },
+  timerTick: { cutoff: 6500, layers: [chip('pulse12', [C6], 1, 0.4, 0.022)] },
+  timerEnd: { cutoff: 7500, layers: [chip('pulse25', [A5], 4, 0.36, 0.05), chip('pulse25', [A5], 4, 0.36, 0.05, 0.13), chip('pulse25', [D6, A5, D6, A5, D6], 3, 0.36, 0.2, 0.26)] },
+
+  startup: {
+    cutoff: 8500,
+    layers: [
+      chip('square', [C5, G5, C6, G5], 4, 0.3, 0.06),
+      chip('pulse25', [E6, C6, G5, E6, C6, G5, E6, C6, G5, C7], 2, 0.3, 0.4, 0.3),
+      chip('triangle', [C4, G4], 8, 0.45, 0.06),
+      chip('triangle', [C4], 1, 0.5, 0.6, 0.3),
+    ],
+  },
+  shutdown: { cutoff: 7000, layers: [chip('square', [C6, G5, E5, C5], 5, 0.34, 0.24), chip('triangle', [C5, G4, E4, C4], 5, 0.45, 0.3)] },
+  connect: { cutoff: 8000, layers: [chip('square', [C5, C5, G5, G5, E6], 2, 0.36, 0.07)] },
+  disconnect: { cutoff: 7000, layers: [chip('square', [E6, E6, G5, G5, C5], 2, 0.36, 0.07)] },
+  lock: { cutoff: 6500, layers: [noise(6000, 0.25, 0.004, 0.02), chip('square', [G5], 1, 0.34, 0.025), chip('square', [C5], 2, 0.38, 0.045, 0.06)] },
+  unlock: { cutoff: 7500, layers: [noise(6000, 0.22, 0.004, 0.02), chip('square', [C5], 1, 0.34, 0.025), chip('square', [G5, C6], 2, 0.38, 0.07, 0.06)] },
+  refresh: { cutoff: 7500, layers: [chip('pulse12', [E5, G5, B5, E5, G5, B5, E6], 2, 0.38, 0.07)] },
+
+  favorite: { cutoff: 8500, layers: [chip('pulse25', [E5, A5, E6], 2, 0.38, 0.05), chip('pulse25', [G6], 1, 0.28, 0.12, 0.11)] },
+  payment: { cutoff: 8500, layers: [noise(9000, 0.28, 0.008, 0.03), chip('square', [E6, G6], 3, 0.34, 0.03, 0.05), chip('square', [C7], 1, 0.34, 0.34, 0.16), chip('triangle', [C6], 1, 0.3, 0.24, 0.16)] },
+  levelUp: {
+    cutoff: 9000,
+    layers: [
+      chip('square', [C5, E5, G5, C5, E5, G5, C6], 3, 0.3, 0.05),
+      chip('square', [D5, G5, B5, D6], 3, 0.3, 0.05, 0.38),
+      chip('pulse25', [C6, E6, G6, C6, E6, G6, C6, E6, G6, C7], 2, 0.3, 0.36, 0.6),
+      chip('triangle', [C4, C4, G4], 7, 0.45, 0.1),
+      chip('triangle', [C4], 1, 0.5, 0.5, 0.6),
+    ],
+  },
 };

@@ -5,13 +5,15 @@ export const THEME_META: Record<ThemeName, { label: string; accent: string; note
   organic: { label: 'Organic', accent: '#e6ad72', note: '木・竹・水滴の倍音' },
   retro: { label: 'Retro 8-bit', accent: '#a3d65c', note: 'パルス波と高速アルペジオ' },
   cyberpunk: { label: 'Cyberpunk', accent: '#ff6fae', note: '金属的な FM とフィルタスイープ' },
+  felt: { label: 'Felt', accent: '#d8c7ae', note: '弱音ペダルを踏んだピアノ' },
+  mechanical: { label: 'Mechanical', accent: '#9fc3bd', note: 'タイプライター・錠前・小さなベル' },
 };
 
-/** 並び順どおりに割り当てる試聴キー。M はミュートに使うので含めない */
+/** 並び順どおりに割り当てる試聴キー。M はミュートに使うので含めない。足りない分の音はキーを持たない */
 const KEYS = '1234567890qwertyuiopasdfghjklzxcvbn';
 
-export const KEY_OF = Object.fromEntries(SOUND_IDS.map((id, i) => [id, KEYS[i]])) as Record<SoundId, string>;
-export const SOUND_OF_KEY = new Map(SOUND_IDS.map((id, i) => [KEYS[i], id]));
+export const KEY_OF: Partial<Record<SoundId, string>> = Object.fromEntries([...KEYS].map((key, i) => [SOUND_IDS[i], key]));
+export const SOUND_OF_KEY = new Map([...KEYS].map((key, i) => [key, SOUND_IDS[i]!]));
 
 export const formatHz = (hz: number): string => (hz >= 1000 ? `${(hz / 1000).toFixed(2)} kHz` : `${Math.round(hz)} Hz`);
 export const formatMs = (seconds: number): string =>

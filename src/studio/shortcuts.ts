@@ -15,7 +15,7 @@ export function installShortcuts(): void {
 
     if (event.shiftKey) {
       // Shift を押すと event.key は記号になるため、物理キーで判定する
-      const theme = THEMES[Number(/^Digit([1-4])$/.exec(event.code)?.[1]) - 1];
+      const theme = THEMES[Number(/^Digit([1-9])$/.exec(event.code)?.[1]) - 1];
       if (theme) switchTheme(theme);
       return;
     }

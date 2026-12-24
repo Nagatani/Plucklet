@@ -20,7 +20,7 @@ const scenarios = {
     const page = await open('', { viewport: { width: 1440, height: 1000 } });
     assert.equal(await engine(page, 'sounds.context'), null, '操作前に AudioContext を作らない');
     await recordPlays(page);
-    assert.equal(await page.locator('.card').count(), 31);
+    assert.equal(await page.locator('.card').count(), 56);
     await page.locator('.card', { hasText: 'プライマリボタン' }).click();
     await page.keyboard.press('q');
     await page.waitForTimeout(80);
