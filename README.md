@@ -3,6 +3,8 @@
 音声ファイルを使わず、Web Audio API だけで UI 効果音を鳴らす TypeScript モジュールです。
 ブラウザ上で試聴・調整・書き出しができるプレイグラウンドも付いています。
 
+**[プレイグラウンドを開く](https://nagatani.github.io/Plucklet/)**（インストール不要）
+
 ![プレイグラウンドの画面](docs/screenshot.png)
 
 - **31 種類の効果音 × 4 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk）
@@ -10,7 +12,7 @@
 - **1 行でテーマ切り替え**。アプリ全体の効果音の雰囲気が変わります
 - テーマ間・効果音間の音量は実測で揃えてあります
 
-## プレイグラウンドを動かす
+## プレイグラウンドを手元で動かす
 
 Node.js 22.13 以上が必要です。
 
@@ -125,6 +127,8 @@ game.play('complete');
 下の 3 つにはインストール済みの Google Chrome を使います。Edge を使う場合は `PLUCKLET_BROWSER=msedge` を指定してください。
 
 音を変えるときは `src/sound-engine/themes/` のレシピを編集し、`npm run calibrate` で音量を揃えてから `npm run audit:audio` で確認します。
+`main` に入った変更は、CI の検査をすべて通ると GitHub Pages へ自動で公開されます。
+
 設計と音作りの方針は [DESIGN.md](DESIGN.md) にまとめています。
 
 ## ライセンス
