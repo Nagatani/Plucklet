@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 
 /**
  * `run` には、互いに独立したページを開く関数を渡す。並列に使ってよい。
- * @template T @param {(openPage: () => Promise<import('playwright-core').Page>) => Promise<T>} run
+ * @template T @param {(openPage: (path?: string, options?: import('playwright-core').BrowserContextOptions) => Promise<import('playwright-core').Page>) => Promise<T>} run
  */
 export async function withBrowser(run) {
   const server = await createServer({ logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
@@ -15,12 +15,15 @@ export async function withBrowser(run) {
     channel: process.env.PLUCKLET_BROWSER ?? 'chrome',
     args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'],
   });
-  const openPage = async () => {
-    const context = await browser.newContext();
+  const openPage = async (path = 'scripts/blank.html', options = {}) => {
+    const context = await browser.newContext(options);
     const page = await context.newPage();
     page.on('console', (m) => m.type() === 'warning' && console.warn(m.text()));
-    page.on('pageerror', (e) => console.error(e));
-    await page.goto(new URL('scripts/blank.html', url).href);
+    page.on('pageerror', (e) => {
+      console.error(e);
+      process.exitCode = 1;
+    });
+    await page.goto(new URL(path, url).href);
     return page;
   };
   try {
