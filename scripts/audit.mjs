@@ -1,6 +1,7 @@
 // 実際の Chrome で全効果音を検査する。1 つでも基準を外れたら終了コード 1。
 //   - 音量: 目標との差、ピーク
 //   - クリックノイズ: 始端・終端が 0 か、立ち上がりに段差がないか
+//   - 帯域: 小型スピーカーでも聞こえるか、結果・通知の音が高域に偏りすぎないか
 //   - 連打: エンジン全体の出力が割れないか、ノードが残らないか
 //   - 書き出しコード: エンジンと同じ波形になるか
 import { stripTypeScriptTypes } from 'node:module';
@@ -13,7 +14,7 @@ async function auditTheme(page, theme) {
   const sounds = await page.evaluate(async (theme) => {
     const { RECIPES, SOUNDS, SoundEngine, renderRecipe } = await import('/src/sound-engine/index.ts');
     const { generateCode } = await import('/src/studio/codegen.ts');
-    const { loudness, peak, SAMPLE_RATE, TARGETS } = await import('/scripts/loudness.js');
+    const { band, loudness, peak, SAMPLE_RATE, TARGETS } = await import('/scripts/loudness.js');
     const engine = new SoundEngine();
     const rows = [];
     for (const sound of Object.keys(RECIPES[theme])) {
@@ -31,6 +32,11 @@ async function auditTheme(page, theme) {
         theme,
         sound,
         ms: Math.round(resolved.duration * 1000),
+        role: SOUNDS[sound].role,
+        // 300 Hz 以下が出ないノート PC やスマートフォンでの音量低下
+        smallSpeaker: loudness(await band(samples, 'highpass', 300)) - loudness(samples),
+        // 4 kHz 以上が占める割合。0 dB に近いほど刺さる音になる
+        harshness: loudness(await band(samples, 'highpass', 4000)) - loudness(samples),
         error: loudness(samples) - TARGETS[SOUNDS[sound].role],
         peak: max,
         extremePeak,
@@ -151,6 +157,8 @@ for (const row of report.sounds) {
   check(row.peak <= 0.505, `${name}: ピーク ${f(row.peak)}`);
   check(row.first < 0.001 && row.onset < 0.2, `${name}: 立ち上がりに段差 ${f(row.onset)}`);
   check(row.last < 0.001, `${name}: 終端が 0 になっていない ${f(row.last, 5)}`);
+  check(row.smallSpeaker > -6, `${name}: 小型スピーカーで ${f(-row.smallSpeaker, 1)} dB 小さくなる`);
+  check(!['notice', 'triumph'].includes(row.role) || row.harshness < -2, `${name}: 高域に偏りすぎ ${f(row.harshness, 1)} dB`);
   check(Number.isFinite(row.extremePeak), `${name}: 微調整の端で発散する`);
   check(row.codeError < 0.01, `${name}: 書き出しコードの波形差 ${f(row.codeError, 4)}`);
   if (verbose) console.log(name.padEnd(28), `${row.ms}ms`.padStart(7), `peak ${f(row.peak)}`, `max-tweak ${f(row.extremePeak)}`, `onset ${f(row.onset)}`, `code ${f(row.codeError, 5)}`);

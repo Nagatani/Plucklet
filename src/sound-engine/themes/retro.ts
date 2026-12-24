@@ -107,7 +107,7 @@ export const retro: Record<SoundId, Recipe> = {
       chip('triangle', [C5], 8, 0.26, 0.16, 0.36),
     ],
   },
-  badge: { cutoff: 9000, layers: [chip('pulse12', [G6, C7], 2, 0.4, 0.1)] },
+  badge: { cutoff: 9000, layers: [chip('pulse25', [C6, G6], 2, 0.4, 0.1)] },
 
   popupOpen: { cutoff: 8000, layers: [slide('square', 260, 1040, 0.36, 0.05, 0.08)] },
   popupClose: { cutoff: 6500, layers: [slide('square', 1040, 220, 0.36, 0.05, 0.07)] },

@@ -103,18 +103,18 @@ export const cyberpunk: Record<SoundId, Recipe> = {
     layers: [acid(B2, 1500, 220, 0.4, 0.16, { q: 6 }), acid(E2, 1200, 130, 0.5, 0.3, { at: 0.12, q: 6 }), metal(E2 * 2, 1.06, 2.5, 0.3, 0.28, 0.12)],
   },
 
-  message: { cutoff: 10000, layers: [metal(E5, 3.01, 2.5, 0.36, 0.1), metal(B5, 3.01, 2.5, 0.4, 0.22, 0.09)], echo: TIGHT },
-  mention: { cutoff: 11000, layers: [metal(B5, 1.5, 3.5, 0.36, 0.09), metal(E6, 1.5, 3.5, 0.4, 0.26, 0.08), beam(1800, 6500, 0.2, 0.03, 0.12)], echo: TIGHT },
+  message: { cutoff: 7000, layers: [metal(E5, 2.01, 2, 0.36, 0.1), metal(B5, 2.01, 1.6, 0.4, 0.22, 0.09)], echo: TIGHT },
+  mention: { cutoff: 8000, layers: [metal(B5, 1.41, 2, 0.36, 0.09), metal(E6, 1.41, 1.6, 0.4, 0.26, 0.08), beam(1200, 4500, 0.2, 0.03, 0.12)], echo: TIGHT },
   reminder: {
-    cutoff: 9000,
-    layers: [metal(D5, 2.76, 3, 0.38, 0.26), metal(G5, 2.76, 3, 0.34, 0.3, 0.13), metal(D5, 2.76, 3, 0.3, 0.26, 0.38), metal(G5, 2.76, 3, 0.27, 0.36, 0.51)],
+    cutoff: 7000,
+    layers: [metal(D5, 1.41, 2.5, 0.38, 0.26), metal(G5, 1.41, 2.5, 0.34, 0.3, 0.13), metal(D5, 1.41, 2.5, 0.3, 0.26, 0.38), metal(G5, 1.41, 2.5, 0.27, 0.36, 0.51)],
     echo: { time: 0.075, count: 2, gain: 0.25 },
   },
-  badge: { cutoff: 11000, layers: [metal(E6, 2.76, 2, 0.4, 0.12), spark(6000, 0.2)], echo: TIGHT },
+  badge: { cutoff: 8000, layers: [metal(E6, 1.41, 1.5, 0.4, 0.12), spark(4800, 0.15)], echo: TIGHT },
 
   popupOpen: { cutoff: 10000, layers: [acid(E3, 300, 6000, 0.36, 0.14, { q: 12, attack: 0.008, freqEnd: E4 }), beam(900, 5000, 0.25, 0.04, 0.08)] },
   popupClose: { cutoff: 8000, layers: [acid(E4, 5200, 240, 0.36, 0.13, { q: 12, freqEnd: E3 }), spark(2400, 0.2)] },
-  drawerOpen: { cutoff: 9000, layers: [beam(400, 4600, 0.6, 0.07, 0.12), acid(E2, 160, 2400, 0.3, 0.19, { attack: 0.03 })] },
+  drawerOpen: { cutoff: 9000, layers: [beam(400, 4600, 0.6, 0.07, 0.12), acid(E3, 320, 3000, 0.22, 0.19, { attack: 0.03 })] },
   drawerClose: { cutoff: 7000, layers: [beam(4200, 320, 0.6, 0.02, 0.16), acid(E2, 2200, 130, 0.35, 0.18), spark(1500, 0.3, 0.02, 0.15)] },
   swipe: { cutoff: 10000, layers: [beam(900, 7000, 0.7, 0.03, 0.1), metal(300, 1.41, 3, 0.14, 0.09)] },
 

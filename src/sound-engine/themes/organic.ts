@@ -93,8 +93,8 @@ export const organic: Record<SoundId, Recipe> = {
   },
   warning: { cutoff: 4500, layers: [...wood(A4, 0, 0.45, 0.13), ...wood(A4, 0.15, 0.45, 0.2)] },
   error: {
-    cutoff: 1800,
-    layers: [...marimba(185, 0, 0.45, 0.18), ...marimba(138.59, 0.125, 0.55, 0.32), knock(320, 0.2, 0.03, 0.125)],
+    cutoff: 2600,
+    layers: [...wood(329.63, 0, 0.45, 0.14), ...wood(233.08, 0.125, 0.55, 0.28), knock(480, 0.2, 0.03, 0.125)],
   },
 
   message: { cutoff: 6000, layers: [...droplet(520, 980, 0, 0.42, 0.11), ...droplet(720, 1420, 0.11, 0.42, 0.17)] },
