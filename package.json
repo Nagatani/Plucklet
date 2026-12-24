@@ -4,6 +4,7 @@
   "description": "Web Audio API だけで UI 効果音を合成する、ゼロ依存の TypeScript モジュールとプレイグラウンド",
   "license": "MIT",
   "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/Nagatani/Plucklet.git" },
   "type": "module",
   "engines": {
     "node": ">=22.13"
