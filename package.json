@@ -1,0 +1,30 @@
+{
+  "name": "plucklet",
+  "version": "0.1.0",
+  "description": "Web Audio API だけで UI 効果音を合成する、ゼロ依存の TypeScript モジュールとプレイグラウンド",
+  "license": "MIT",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/Nagatani/Plucklet.git" },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "calibrate": "node scripts/calibrate.mjs",
+    "audit:audio": "node scripts/audit.mjs",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

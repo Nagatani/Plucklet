@@ -1,1 +1,136 @@
 # Plucklet
+
+音声ファイルを使わず、Web Audio API だけで UI 効果音を鳴らす TypeScript モジュールです。
+ブラウザ上で試聴・調整・書き出しができるプレイグラウンドも付いています。
+
+**[プレイグラウンドを開く](https://nagatani.github.io/Plucklet/)**（インストール不要）
+
+![プレイグラウンドの画面](docs/screenshot.png)
+
+- **31 種類の効果音 × 4 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk）
+- **実行時の依存ゼロ**。フォルダをコピーするだけで使えます
+- **1 行でテーマ切り替え**。アプリ全体の効果音の雰囲気が変わります
+- テーマ間・効果音間の音量は実測で揃えてあります
+
+## プレイグラウンドを手元で動かす
+
+Node.js 22.13 以上が必要です。
+
+```sh
+npm install
+npm run dev
+```
+
+| 操作 | キー |
+| --- | --- |
+| 効果音を鳴らす | カードに表示されたキー（`1`〜`0`、`Q`〜`P` など） |
+| テーマを切り替える | `Shift` + `1`〜`4` |
+| 選択中の音をもう一度鳴らす | `Space` |
+| ミュート | `M` |
+
+選んだ音は、右の調整パネルからピッチ・長さ・カットオフ・音量を変えられます。調整した音の書き出し方は 3 通りです。
+
+| 書き出し | 用途 |
+| --- | --- |
+| TypeScript をコピー | その音だけを鳴らす、依存なしの関数。1〜2 音だけ欲しいとき |
+| WAV を保存 | 動画編集やネイティブアプリなど、Web 以外で使うとき |
+| JSON を書き出す | 全テーマの調整内容。自分のアプリの `importPreset()` でも読み込めます |
+
+## 自分のアプリで使う
+
+`src/sound-engine/` をフォルダごとプロジェクトへコピーし、import します。
+
+```ts
+import { play, setTheme } from './sound-engine';
+
+setTheme('organic'); // 省略時は 'modern'
+
+saveButton.addEventListener('click', () => play('success'));
+```
+
+`AudioContext` は最初の `play()` で作られるので、初期化の処理は要りません。
+
+> ブラウザの制限により、ページを開いてから最初のクリックやキー入力があるまで音は鳴りません。
+> それより前に呼ばれた `play()` は、あとでまとめて鳴ることのないよう捨てられます。
+
+### 音量とミュート
+
+```ts
+import { setMuted, setVolume, sounds } from './sound-engine';
+
+setVolume(0.5); // 0〜1
+setMuted(true);
+sounds.toggleMute();
+```
+
+設定は保存されません。必要なら `localStorage` などに保存し、起動時に渡してください。
+
+### 音を調整する
+
+```ts
+import { sounds } from './sound-engine';
+
+// 値はすべて元の音に対する倍率。範囲外の値は丸められる
+sounds.setTweak('success', { pitch: 1.2, decay: 0.8 });
+
+// プレイグラウンドで書き出した JSON を使う
+import preset from './plucklet-preset.json';
+sounds.importPreset(preset);
+```
+
+### 設定を変えたエンジンを作る
+
+```ts
+import { SoundEngine } from './sound-engine';
+
+const game = new SoundEngine({ theme: 'retro', volume: 0.6, maxVoices: 24 });
+game.play('complete');
+```
+
+### 主な API
+
+| メソッド | 説明 |
+| --- | --- |
+| `play(sound)` | 鳴らす。受け付けたら `true`。鳴らせない環境でも例外は投げない |
+| `setTheme(theme)` | テーマを切り替える |
+| `setVolume(0〜1)` / `setMuted(bool)` / `toggleMute()` | マスター音量とミュート |
+| `setTweak(sound, tweak, theme?)` / `resetTweak(sound)` / `resetAllTweaks()` | 音の調整 |
+| `exportPreset()` / `importPreset(json)` | 調整内容の書き出しと読み込み |
+| `stopAll()` | 鳴っている音をフェードして止める |
+| `unlock()` | 最初の操作で呼ぶと 1 音目の遅れを減らせる（任意） |
+| `on('play' \| 'change', fn)` | 再生や設定変更を監視する。戻り値を呼ぶと解除 |
+| `createAnalyser()` | 出力を観測する `AnalyserNode` を作る |
+| `dispose()` | `AudioContext` を閉じる |
+
+## 効果音の一覧
+
+| カテゴリ | 名前 |
+| --- | --- |
+| クリック・タップ | `buttonPrimary` `buttonSecondary` `softTap` `mechKey` |
+| トグル・スイッチ | `toggleOn` `toggleOff` `checkboxOn` `checkboxOff` `tabSwitch` |
+| フィードバック | `success` `complete` `warning` `error` |
+| 通知・アラート | `message` `mention` `reminder` `badge` |
+| モーダル・遷移 | `popupOpen` `popupClose` `drawerOpen` `drawerClose` `swipe` |
+| ドラッグ＆ドロップ | `pickup` `drop` `snap` `trash` |
+| その他 | `hover` `typing` `copy` `loaded` `undo` |
+
+## 開発
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run build` | 型チェックと本番ビルド |
+| `npm test` | 単体テスト（Vitest） |
+| `npm run test:e2e` | Chrome でプレイグラウンドを操作するテスト |
+| `npm run audit:audio` | Chrome で全 124 音の音量・ノイズ・音割れ・ノードの解放漏れを検査（`-- --verbose` で詳細） |
+| `npm run calibrate` | 音量の補正値 `levels.ts` を測り直す |
+
+下の 3 つにはインストール済みの Google Chrome を使います。Edge を使う場合は `PLUCKLET_BROWSER=msedge` を指定してください。
+
+音を変えるときは `src/sound-engine/themes/` のレシピを編集し、`npm run calibrate` で音量を揃えてから `npm run audit:audio` で確認します。
+`main` に入った変更は、CI の検査をすべて通ると GitHub Pages へ自動で公開されます。
+
+設計と音作りの方針は [DESIGN.md](DESIGN.md) にまとめています。
+
+## ライセンス
+
+[MIT](LICENSE)
