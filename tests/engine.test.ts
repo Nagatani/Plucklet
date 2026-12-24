@@ -5,6 +5,7 @@ import { FakeAudioContext } from './fake-audio';
 beforeEach(() => {
   FakeAudioContext.instances = [];
   FakeAudioContext.initialState = 'running';
+  FakeAudioContext.initialTime = 1;
   vi.stubGlobal('AudioContext', FakeAudioContext);
 });
 afterEach(() => {
@@ -37,6 +38,19 @@ describe('初期化', () => {
     expect(engine.play('success')).toBe(true);
     expect(context().sources).toHaveLength(0);
     await context().allow();
+    expect(context().sources.length).toBeGreaterThan(0);
+  });
+
+  it('時計が動き出すまで待ち、音の頭が欠けないようにする', async () => {
+    vi.useFakeTimers();
+    FakeAudioContext.initialTime = 0;
+    const engine = new SoundEngine();
+    engine.play('success');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(context().sources).toHaveLength(0);
+    context().currentTime = 0.04;
+    await vi.advanceTimersByTimeAsync(10);
+    for (const source of context().sources) expect(source.startTime).toBeGreaterThan(0.04);
     expect(context().sources.length).toBeGreaterThan(0);
   });
 
@@ -130,7 +144,7 @@ describe('発音数とリソース', () => {
       engine.play('complete');
       expect(engine.activeVoices).toBeLessThanOrEqual(3);
     }
-    for (const source of first) expect(source.stopTime).toBeLessThan(0.2);
+    for (const source of first) expect(source.stopTime).toBeLessThan(1.2);
   });
 
   it('同じ音のごく短い再トリガーを無視し、別の音は通す', () => {
@@ -162,7 +176,7 @@ describe('発音数とリソース', () => {
     context().advance(0.05);
     engine.stopAll();
     expect(engine.activeVoices).toBe(0);
-    for (const source of context().sources) expect(source.stopTime).toBeCloseTo(0.06);
+    for (const source of context().sources) expect(source.stopTime).toBeCloseTo(1.06);
     context().advance(0.02);
     expect(context().sources.every((source) => source.disconnected)).toBe(true);
   });

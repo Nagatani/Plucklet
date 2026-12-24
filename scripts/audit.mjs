@@ -64,7 +64,7 @@ async function auditTheme(page, theme) {
     for (const { theme, sound, script } of list) {
       const { exported } = await import(`data:text/javascript,${encodeURIComponent(script)}`);
       const resolved = engine.resolve(sound, theme);
-      const a = await render(resolved.duration, (ctx) => scheduleRecipe(ctx, ctx.destination, resolved, 0.003));
+      const a = await render(resolved.duration, (ctx) => scheduleRecipe(ctx, ctx.destination, resolved, 0.05));
       const b = await render(resolved.duration, (ctx) => exported(ctx));
       const scale = a.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
       errors.push(a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0) / scale);
@@ -94,9 +94,10 @@ const auditBursts = (page) =>
           }
         };
         const engine = new SoundEngine({ theme, volume: 1 });
-        for (const sound of mix) engine.play(sound);
+        await engine.unlock();
         for (let i = 1; i < 80; i++) {
           ctx.suspend(i * 0.025).then(() => {
+            if (i === 1) for (const sound of mix) engine.play(sound);
             engine.play(mix[i % mix.length]);
             OfflineAudioContext.prototype.resume.call(ctx);
           });

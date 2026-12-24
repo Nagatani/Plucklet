@@ -46,7 +46,7 @@ const run = (code: string) => {
 describe('generateCode', () => {
   it.each(all)('$theme / $sound はエンジンと同じノードグラフを作り、後始末する', ({ resolved, code }) => {
     const expected = new FakeAudioContext();
-    scheduleRecipe(asContext(expected), asContext(expected).destination, resolved, 0.003);
+    scheduleRecipe(asContext(expected), asContext(expected).destination, resolved, 0.05);
     const actual = new FakeAudioContext();
     run(code)(asContext(actual));
 

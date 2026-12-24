@@ -10,19 +10,21 @@ import type { ResolvedRecipe, Tweak } from './types';
 /** 同じ音をこれより短い間隔で重ねない（秒） */
 const RETRIGGER_GUARD = 0.02;
 /**
- * resume() の待ちがこれを超えた再生要求は捨てる（ミリ秒）。
+ * 起動待ちがこれを超えた再生要求は捨てる（ミリ秒）。
  * ユーザー操作のあとなら、待つ原因は Bluetooth などの起動の遅さなので長めに許す。
  */
 const STALE_AFTER = { blocked: 300, activated: 1000 };
 /** 予約が過去にならないための余裕（秒） */
 const LOOKAHEAD = 0.003;
 
-const LIMITER = { threshold: -6, ratio: 20, release: 0.08 };
+const LIMITER = { threshold: -6, ratio: 20, attack: 0.001, release: 0.08 };
 /**
- * DynamicsCompressor は音を絞った状態から始まり、release に応じて元へ戻る。
- * 最初の 1 音が小さくならないよう、起動直後だけ release を短くし、戻り切るまで発音を待つ（秒）。
+ * DynamicsCompressor は起動直後に音を絞ろうとし、そのままでは最初の 1 音が小さくなる。
+ * `until` 秒まではほぼ反応しない設定にして、これを避ける。
  */
-const LIMITER_WARM_UP = { release: 0.001, until: 0.05, firstSound: 0.03 };
+const LIMITER_WARM_UP = { attack: 1, release: 0.001, until: 0.5 };
+/** 起動した AudioContext の時計が動き出すのを確かめる間隔（ミリ秒） */
+const CLOCK_POLL = 5;
 // DynamicsCompressor が仕様で自動付加するメイクアップゲイン（ニー 0 のとき）を打ち消す
 const LIMITER_MAKEUP = 10 ** ((0.6 * LIMITER.threshold * (1 - 1 / LIMITER.ratio)) / 20);
 
@@ -159,16 +161,8 @@ export class SoundEngine {
     if (!isSoundId(sound) || this.#muted) return false;
     const ctx = this.#ensureContext();
     if (!ctx) return false;
-    if (ctx.state === 'running') return this.#start(ctx, sound);
-
-    const requestedAt = Date.now();
-    const limit = globalThis.navigator?.userActivation?.hasBeenActive ? STALE_AFTER.activated : STALE_AFTER.blocked;
-    ctx.resume().then(
-      () => {
-        if (Date.now() - requestedAt <= limit && !this.#muted) this.#start(ctx, sound);
-      },
-      () => undefined,
-    );
+    if (ctx.state === 'running' && ctx.currentTime > 0) return this.#start(ctx, sound);
+    void this.#startWhenReady(ctx, sound);
     return true;
   }
 
@@ -210,6 +204,20 @@ export class SoundEngine {
     for (const listener of this.#listeners[type] as Set<Listener<K>>) listener(event);
   }
 
+  async #startWhenReady(ctx: AudioContext, sound: SoundId): Promise<void> {
+    const requestedAt = Date.now();
+    const limit = globalThis.navigator?.userActivation?.hasBeenActive ? STALE_AFTER.activated : STALE_AFTER.blocked;
+    const isFresh = () => Date.now() - requestedAt <= limit;
+    try {
+      await ctx.resume();
+    } catch {
+      return;
+    }
+    // 'running' になっても時計が 0 のうちは、予約した時刻が実際の開始より前になり音の頭が欠ける
+    while (ctx.currentTime === 0 && isFresh()) await new Promise((resolve) => setTimeout(resolve, CLOCK_POLL));
+    if (isFresh() && !this.#muted) this.#start(ctx, sound);
+  }
+
   #start(ctx: AudioContext, sound: SoundId): boolean {
     // resume() を待つ間に dispose() された場合
     if (ctx !== this.#ctx || !this.#master) return false;
@@ -229,7 +237,7 @@ export class SoundEngine {
       level: LEVELS[this.#theme][sound],
       detune: 1 + (recipe.jitter ?? 0) * (Math.random() * 2 - 1),
     });
-    const voice = scheduleRecipe(ctx, this.#master, resolved, Math.max(now + LOOKAHEAD, LIMITER_WARM_UP.firstSound), () => this.#voices.delete(voice));
+    const voice = scheduleRecipe(ctx, this.#master, resolved, now + LOOKAHEAD, () => this.#voices.delete(voice));
     this.#voices.add(voice);
     this.#emit('play', { sound, duration: resolved.duration });
     return true;
@@ -253,8 +261,9 @@ export class SoundEngine {
     limiter.threshold.value = LIMITER.threshold;
     limiter.ratio.value = LIMITER.ratio;
     limiter.knee.value = 0;
-    limiter.attack.value = 0.001;
-    limiter.release.setValueAtTime(LIMITER_WARM_UP.release, 0);
+    limiter.attack.value = LIMITER_WARM_UP.attack;
+    limiter.release.value = LIMITER_WARM_UP.release;
+    limiter.attack.setValueAtTime(LIMITER.attack, LIMITER_WARM_UP.until);
     limiter.release.setValueAtTime(LIMITER.release, LIMITER_WARM_UP.until);
     const output = ctx.createGain();
     output.gain.value = LIMITER_MAKEUP;

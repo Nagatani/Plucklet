@@ -198,7 +198,8 @@ ${layers.map((layer) => `    ${object(layer)},`).join('\n')}
   output.gain.value = ${round(recipe.gain)};
   lowpass.connect(output).connect(ctx.destination);
 
-  const now = ctx.currentTime + 0.003;
+  // 作ったばかりの AudioContext では、音の頭が欠けないよう余裕を持って予約する
+  const now = ctx.currentTime + (ctx.currentTime === 0 ? 0.05 : 0.003);
   const nodes: AudioNode[] = [lowpass, output];
   const sources: AudioScheduledSourceNode[] = [];
   let started = 0;

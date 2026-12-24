@@ -82,7 +82,8 @@ export class FakeAudioContext {
   static instances: FakeAudioContext[] = [];
   static initialState = 'running';
   sampleRate = 8000;
-  currentTime = 0;
+  static initialTime = 0;
+  currentTime = FakeAudioContext.initialTime;
   state = FakeAudioContext.initialState;
   destination = new FakeNode('destination');
   nodes: FakeNode[] = [];
@@ -118,13 +119,14 @@ export class FakeAudioContext {
     return real;
   }
   resume() {
+    if (this.state === 'running') return Promise.resolve();
     return new Promise<void>((resolve) => this.#resumers.push(resolve));
   }
   /** ユーザー操作で再生が許可された状態にする */
   async allow() {
     this.state = 'running';
     for (const resolve of this.#resumers.splice(0)) resolve();
-    await Promise.resolve();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
   }
   async close() {
     this.state = 'closed';
