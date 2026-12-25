@@ -2,28 +2,31 @@
 import { writeFile } from 'node:fs/promises';
 import { withBrowser } from './browser.mjs';
 
-const levels = await withBrowser(async (openPage) =>
-  (await openPage()).evaluate(async () => {
+const { THEMES } = await import('../src/sound-engine/catalog.ts');
+
+/** 1 テーマぶんの補正値を測る */
+async function calibrateTheme(page, theme) {
+  const levels = await page.evaluate(async (theme) => {
     const { RECIPES, SOUNDS, renderRecipe, resolveRecipe } = await import('/src/sound-engine/index.ts');
     const { loudness, peak, SAMPLE_RATE, TARGETS } = await import('/scripts/loudness.js');
     const MAX_PEAK = 0.5;
     const result = {};
-    for (const [theme, recipes] of Object.entries(RECIPES)) {
-      result[theme] = {};
-      for (const [sound, recipe] of Object.entries(recipes)) {
-        const buffer = await renderRecipe(resolveRecipe(recipe), SAMPLE_RATE);
-        const samples = buffer.getChannelData(0);
-        const wanted = 10 ** ((TARGETS[SOUNDS[sound].role] - loudness(samples)) / 20);
-        const limit = MAX_PEAK / peak(samples);
-        if (wanted > limit) console.warn(theme, sound, 'peak limited', 20 * Math.log10(limit / wanted));
-        result[theme][sound] = Number(Math.min(wanted, limit).toPrecision(4));
-      }
+    for (const [sound, recipe] of Object.entries(RECIPES[theme])) {
+      const buffer = await renderRecipe(resolveRecipe(recipe), SAMPLE_RATE);
+      const samples = buffer.getChannelData(0);
+      const wanted = 10 ** ((TARGETS[SOUNDS[sound].role] - loudness(samples)) / 20);
+      const limit = MAX_PEAK / peak(samples);
+      if (wanted > limit) console.warn(theme, sound, 'peak limited', 20 * Math.log10(limit / wanted));
+      result[sound] = Number(Math.min(wanted, limit).toPrecision(4));
     }
     return result;
-  }),
-);
+  }, theme);
+  return [theme, levels];
+}
 
-const body = Object.entries(levels)
+const levels = await withBrowser((openPage) => Promise.all(THEMES.map(async (theme) => calibrateTheme(await openPage(), theme))));
+
+const body = levels
   .map(([theme, sounds]) => {
     const rows = Object.entries(sounds).map(([sound, level]) => `    ${sound}: ${level},`);
     return `  ${theme}: {\n${rows.join('\n')}\n  },`;

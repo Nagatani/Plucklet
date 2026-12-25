@@ -1,4 +1,4 @@
-export const THEMES = ['modern', 'organic', 'retro', 'cyberpunk', 'felt', 'mechanical'] as const;
+export const THEMES = ['modern', 'organic', 'retro', 'cyberpunk', 'felt', 'mechanical', 'wa', 'crystal', 'vintage', 'dream'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 export const CATEGORIES = [
@@ -12,6 +12,8 @@ export const CATEGORIES = [
   { id: 'document', label: '書類・手続き' },
   { id: 'capture', label: '撮影・計時' },
   { id: 'system', label: '接続・システム' },
+  { id: 'call', label: '通話・音声' },
+  { id: 'shop', label: '買い物' },
   { id: 'reward', label: 'お祝い・達成' },
   { id: 'misc', label: 'その他' },
 ] as const;
@@ -90,6 +92,24 @@ export const SOUNDS = define({
   favorite: { label: 'お気に入り', category: 'reward', role: 'action' },
   payment: { label: '支払い完了', category: 'reward', role: 'notice' },
   levelUp: { label: 'レベルアップ', category: 'reward', role: 'triumph' },
+
+  callIncoming: { label: '着信', category: 'call', role: 'notice' },
+  callEnd: { label: '通話の終了', category: 'call', role: 'notice' },
+  voiceStart: { label: '音声入力の開始', category: 'call', role: 'action' },
+  voiceStop: { label: '音声入力の終了', category: 'call', role: 'action' },
+  mute: { label: 'マイクを切る', category: 'call', role: 'action' },
+  unmute: { label: 'マイクを入れる', category: 'call', role: 'action' },
+
+  correct: { label: '正解', category: 'feedback', role: 'notice' },
+  incorrect: { label: '不正解', category: 'feedback', role: 'notice' },
+
+  cartAdd: { label: 'カートに入れる', category: 'shop', role: 'action' },
+  cartRemove: { label: 'カートから出す', category: 'shop', role: 'action' },
+
+  zoomIn: { label: '拡大', category: 'transition', role: 'action' },
+  zoomOut: { label: '縮小', category: 'transition', role: 'action' },
+  expand: { label: '折りたたみを開く', category: 'transition', role: 'action' },
+  collapse: { label: '折りたたみを閉じる', category: 'transition', role: 'action' },
 });
 export type SoundId = keyof typeof SOUNDS;
 
