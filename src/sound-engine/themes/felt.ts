@@ -15,6 +15,7 @@ const E5 = 659.26;
 const F5 = 698.46;
 const G5 = 783.99;
 const A5 = 880;
+const BB5 = 932.33;
 const C6 = 1046.5;
 const D6 = 1174.66;
 const F6 = 1396.91;
@@ -156,4 +157,19 @@ export const felt: Record<SoundId, Recipe> = {
       ...key(F4, 0.36, 0.26, 0.9),
     ],
   },
+
+  callIncoming: { cutoff: 5000, layers: [0, 0.68].flatMap((at) => [...key(C6, at, 0.36, 0.2), ...key(A5, at + 0.12, 0.34, 0.2), ...key(D6, at + 0.24, 0.36, 0.35), ...key(F4, at, 0.2, 0.4)]) },
+  callEnd: { cutoff: 3500, layers: [...key(G5, 0, 0.36, 0.14), ...key(D5, 0.13, 0.36, 0.16), ...key(G4, 0.27, 0.42, 0.34)] },
+  voiceStart: { cutoff: 4800, layers: [...key(A5, 0, 0.34, 0.09), ...key(E5 * 2, 0.08, 0.38, 0.26)] },
+  voiceStop: { cutoff: 3800, layers: [...key(E5 * 2, 0, 0.34, 0.08), ...key(A5, 0.08, 0.38, 0.2)] },
+  mute: { cutoff: 2000, layers: [hum(640, 350, 0.42, 0.07), pad(650, 0.45, 0.045)] },
+  unmute: { cutoff: 4200, layers: [cloth(600, 1700, 0.24, 0.02, 0.04), ...key(C5, 0.02, 0.38, 0.06), hum(520, 860, 0.24, 0.08, 0.03)] },
+  correct: { cutoff: 5200, layers: [...key(D6, 0, 0.36, 0.14), ...key(BB5, 0.11, 0.36, 0.16), ...key(D6, 0.25, 0.34, 0.14), ...key(BB5, 0.36, 0.42, 0.5)] },
+  incorrect: { cutoff: 2600, layers: [...key(CS4 * 1.5, 0, 0.4, 0.16), ...key(C4 * 1.5, 0, 0.36, 0.16), ...key(CS4 * 1.5, 0.19, 0.4, 0.3), ...key(C4 * 1.5, 0.19, 0.36, 0.3)] },
+  cartAdd: { cutoff: 4500, layers: [cloth(1500, 700, 0.24, 0.01, 0.05), hum(520, 330, 0.36, 0.06, 0.03), ...key(D6, 0.1, 0.32, 0.13)] },
+  cartRemove: { cutoff: 3500, layers: [...key(D6, 0, 0.3, 0.05), cloth(800, 1700, 0.24, 0.02, 0.05, 0.04), hum(420, 300, 0.4, 0.07, 0.1)] },
+  zoomIn: { cutoff: 4500, layers: [...key(F5, 0, 0.32, 0.045), ...key(G5, 0.035, 0.32, 0.045), ...key(C6, 0.07, 0.38, 0.09)] },
+  zoomOut: { cutoff: 3500, layers: [...key(C6, 0, 0.32, 0.045), ...key(G5, 0.035, 0.32, 0.045), ...key(C5, 0.07, 0.4, 0.09)] },
+  expand: { cutoff: 4000, layers: [...key(A4, 0, 0.34, 0.045), ...key(E5, 0.05, 0.38, 0.08)] },
+  collapse: { cutoff: 3200, layers: [...key(E5, 0, 0.34, 0.045), ...key(A4, 0.05, 0.42, 0.08)] },
 };

@@ -7,7 +7,7 @@
 
 ![プレイグラウンドの画面](docs/screenshot.png)
 
-- **56 種類の効果音 × 6 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk / Felt / Mechanical）
+- **70 種類の効果音 × 10 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk / Felt / Mechanical / Wa / Crystal / Vintage / Dream）
 - **実行時の依存ゼロ**。フォルダをコピーするだけで使えます
 - **1 行でテーマ切り替え**。アプリ全体の効果音の雰囲気が変わります
 - テーマ間・効果音間の音量は実測で揃えてあります
@@ -24,7 +24,7 @@ npm run dev
 | 操作 | キー |
 | --- | --- |
 | 効果音を鳴らす | カードに表示されたキー（`1`〜`0`、`Q`〜`P` など）。表示のないカードはクリックで |
-| テーマを切り替える | `Shift` + `1`〜`6` |
+| テーマを切り替える | `Shift` + `1`〜`9`、`0` |
 | 選択中の音をもう一度鳴らす | `Space` |
 | ミュート | `M` |
 
@@ -116,14 +116,16 @@ game.play('complete');
 | --- | --- |
 | クリック・タップ | `buttonPrimary` `buttonSecondary` `softTap` `mechKey` |
 | トグル・スイッチ | `toggleOn` `toggleOff` `checkboxOn` `checkboxOff` `tabSwitch` |
-| フィードバック | `success` `complete` `warning` `error` |
+| フィードバック | `success` `complete` `warning` `error` `correct` `incorrect` |
 | 通知・アラート | `message` `mention` `reminder` `badge` |
-| モーダル・遷移 | `popupOpen` `popupClose` `drawerOpen` `drawerClose` `swipe` |
+| モーダル・遷移 | `popupOpen` `popupClose` `drawerOpen` `drawerClose` `swipe` `zoomIn` `zoomOut` `expand` `collapse` |
 | ドラッグ＆ドロップ | `pickup` `drop` `snap` `trash` |
 | 選択・入力 | `select` `increase` `decrease` `limit` `reorder` |
 | 書類・手続き | `stamp` `reject` `pageTurn` `attach` `send` |
 | 撮影・計時 | `shutter` `recordStart` `recordStop` `timerTick` `timerEnd` |
 | 接続・システム | `startup` `shutdown` `connect` `disconnect` `lock` `unlock` `refresh` |
+| 通話・音声 | `callIncoming` `callEnd` `voiceStart` `voiceStop` `mute` `unmute` |
+| 買い物 | `cartAdd` `cartRemove` |
 | お祝い・達成 | `favorite` `payment` `levelUp` |
 | その他 | `hover` `typing` `copy` `loaded` `undo` |
 
@@ -137,6 +139,10 @@ game.play('complete');
 | `cyberpunk` | 鋭く、金属的 | 開発者向け、配信、近未来の演出 |
 | `felt` | 弱音ペダルを踏んだピアノ | 落ち着いた業務画面、医療、夜間の利用 |
 | `mechanical` | タイプライター、錠前、小さなベル | 帳票、受付、計測、道具らしい画面 |
+| `wa` | 琴、鼓、木魚、拍子木、鈴 | 和菓子や旅館、伝統行事、文化施設 |
+| `crystal` | グラス、風鈴、オルゴール、氷 | 美容、宝飾、贈りもの、静かな演出 |
+| `vintage` | 黒電話、プッシュホン、昭和の家電 | レトロな企画、電話や受付、クイズ |
+| `dream` | 丸いアナログシンセと、こだま | 睡眠、瞑想、音楽、創作 |
 
 ## 開発
 
@@ -145,7 +151,7 @@ game.play('complete');
 | `npm run build` | 型チェックと本番ビルド |
 | `npm test` | 単体テスト（Vitest） |
 | `npm run test:e2e` | Chrome でプレイグラウンドを操作するテスト |
-| `npm run audit:audio` | Chrome で全 336 音の音量・ノイズ・音割れ・ノードの解放漏れを検査（`-- --verbose` で詳細） |
+| `npm run audit:audio` | Chrome で全 700 音の音量・ノイズ・音割れ・ノードの解放漏れを検査（`-- --verbose` で詳細） |
 | `npm run calibrate` | 音量の補正値 `levels.ts` を測り直す |
 
 下の 3 つにはインストール済みの Google Chrome を使います。Edge を使う場合は `PLUCKLET_BROWSER=msedge` を指定してください。

@@ -15,7 +15,7 @@ export function createHeader(): HTMLElement {
       'button',
       {
         class: 'theme-button',
-        attrs: { type: 'button', title: `${THEME_META[theme].note}（Shift+${i + 1}）`, style: `--swatch: ${THEME_META[theme].accent}` },
+        attrs: { type: 'button', title: `${THEME_META[theme].note}（Shift+${(i + 1) % 10}）`, style: `--swatch: ${THEME_META[theme].accent}` },
         on: { click: () => switchTheme(theme) },
       },
       h('span', { class: 'swatch', attrs: { 'aria-hidden': true } }),

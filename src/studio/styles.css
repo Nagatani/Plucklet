@@ -125,7 +125,8 @@ kbd {
 }
 .theme-switch {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 2px;
   padding: 4px;
   border-radius: var(--radius);
   background: var(--bg);
@@ -133,8 +134,8 @@ kbd {
 .theme-button {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  gap: 7px;
+  padding: 6px 10px;
   border: 0;
   border-radius: 5px;
   background: none;

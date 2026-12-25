@@ -20,10 +20,12 @@ const scenarios = {
     const page = await open('', { viewport: { width: 1440, height: 1000 } });
     assert.equal(await engine(page, 'sounds.context'), null, '操作前に AudioContext を作らない');
     await recordPlays(page);
-    assert.equal(await page.locator('.card').count(), 56);
+    assert.equal(await page.locator('.card').count(), 70);
     await page.locator('.card', { hasText: 'プライマリボタン' }).click();
     await page.keyboard.press('q');
     await page.waitForTimeout(80);
+    await page.keyboard.press('Shift+Digit0');
+    assert.equal(await engine(page, 'sounds.theme'), 'dream');
     await page.keyboard.press('Shift+Digit3');
     assert.equal(await engine(page, 'sounds.theme'), 'retro');
     await page.waitForTimeout(60);
@@ -234,9 +236,12 @@ const scenarios = {
     const page = await open('', { viewport: { width: 375, height: 800 } });
     for (const tab of ['サウンドボード', '実用テスト']) {
       await page.getByRole('tab', { name: tab }).click();
-      await page.waitForTimeout(300);
-      const overflow = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
-      assert.ok(overflow <= 0, `${tab} が横に ${overflow}px はみ出す`);
+      for (const width of [1100, 900, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.waitForTimeout(300);
+        const overflow = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
+        assert.ok(overflow <= 0, `${tab} が幅 ${width}px で横に ${overflow}px はみ出す`);
+      }
       await shot(page, `mobile-${tab === '実用テスト' ? 'demo' : 'board'}`);
     }
   },
