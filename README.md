@@ -7,7 +7,7 @@
 
 ![プレイグラウンドの画面](docs/screenshot.png)
 
-- **70 種類の効果音 × 10 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk / Felt / Mechanical / Wa / Crystal / Vintage / Dream）
+- **86 種類の効果音 × 10 テーマ**（Modern / Organic / Retro 8-bit / Cyberpunk / Felt / Mechanical / Wa / Crystal / Vintage / Dream）
 - **実行時の依存ゼロ**。フォルダをコピーするだけで使えます
 - **1 行でテーマ切り替え**。アプリ全体の効果音の雰囲気が変わります
 - テーマ間・効果音間の音量は実測で揃えてあります
@@ -119,6 +119,7 @@ game.play('complete');
 | フィードバック | `success` `complete` `warning` `error` `correct` `incorrect` |
 | 通知・アラート | `message` `mention` `reminder` `badge` |
 | モーダル・遷移 | `popupOpen` `popupClose` `drawerOpen` `drawerClose` `swipe` `zoomIn` `zoomOut` `expand` `collapse` |
+| アニメーション | `appear` `vanish` `slideIn` `slideOut` `popIn` `popOut` `dropIn` `flip` `pulse` `heartbeat` `bounce` `shake` `jelly` `flash` `tada` `draw` |
 | ドラッグ＆ドロップ | `pickup` `drop` `snap` `trash` |
 | 選択・入力 | `select` `increase` `decrease` `limit` `reorder` |
 | 書類・手続き | `stamp` `reject` `pageTurn` `attach` `send` |
@@ -128,6 +129,8 @@ game.play('complete');
 | 買い物 | `cartAdd` `cartRemove` |
 | お祝い・達成 | `favorite` `payment` `levelUp` |
 | その他 | `hover` `typing` `copy` `loaded` `undo` |
+
+「アニメーション」の音は、着地・跳ね返り・点滅の拍を [Glyphlet](https://github.com/Nagatani/Glyphlet) の動きのプリセット（既定の長さ）に合わせてあります。動きと同時に `play()` を呼んでください。長さを変えた動きには、`setTweak()` の `decay` ではなく、拍のない `appear` や `slideIn` が合います。
 
 ## テーマの一覧
 
@@ -151,7 +154,7 @@ game.play('complete');
 | `npm run build` | 型チェックと本番ビルド |
 | `npm test` | 単体テスト（Vitest） |
 | `npm run test:e2e` | Chrome でプレイグラウンドを操作するテスト |
-| `npm run audit:audio` | Chrome で全 700 音の音量・ノイズ・音割れ・ノードの解放漏れを検査（`-- --verbose` で詳細） |
+| `npm run audit:audio` | Chrome で全 860 音の音量・ノイズ・音割れ・ノードの解放漏れを検査（`-- --verbose` で詳細） |
 | `npm run calibrate` | 音量の補正値 `levels.ts` を測り直す |
 
 下の 3 つにはインストール済みの Google Chrome を使います。Edge を使う場合は `PLUCKLET_BROWSER=msedge` を指定してください。

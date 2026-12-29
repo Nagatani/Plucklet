@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { id: 'feedback', label: 'フィードバック' },
   { id: 'notification', label: '通知・アラート' },
   { id: 'transition', label: 'モーダル・遷移' },
+  { id: 'motion', label: 'アニメーション' },
   { id: 'drag', label: 'ドラッグ＆ドロップ' },
   { id: 'input', label: '選択・入力' },
   { id: 'document', label: '書類・手続き' },
@@ -110,6 +111,23 @@ export const SOUNDS = define({
   zoomOut: { label: '縮小', category: 'transition', role: 'action' },
   expand: { label: '折りたたみを開く', category: 'transition', role: 'action' },
   collapse: { label: '折りたたみを閉じる', category: 'transition', role: 'action' },
+
+  appear: { label: 'ふわりと現れる', category: 'motion', role: 'action' },
+  vanish: { label: 'すっと消える', category: 'motion', role: 'action' },
+  slideIn: { label: 'すべり込む', category: 'motion', role: 'action' },
+  slideOut: { label: 'すべり出る', category: 'motion', role: 'action' },
+  popIn: { label: '弾んで現れる', category: 'motion', role: 'action' },
+  popOut: { label: 'はじけて消える', category: 'motion', role: 'action' },
+  dropIn: { label: '落ちて着地する', category: 'motion', role: 'action' },
+  flip: { label: '裏返る', category: 'motion', role: 'action' },
+  pulse: { label: 'ふくらむ', category: 'motion', role: 'action' },
+  heartbeat: { label: '鼓動', category: 'motion', role: 'action' },
+  bounce: { label: '跳ねる', category: 'motion', role: 'action' },
+  shake: { label: '震える', category: 'motion', role: 'action' },
+  jelly: { label: 'ぷるぷる揺れる', category: 'motion', role: 'action' },
+  flash: { label: '点滅する', category: 'motion', role: 'action' },
+  tada: { label: 'じゃーん', category: 'motion', role: 'notice' },
+  draw: { label: '線を描く', category: 'motion', role: 'frequent' },
 });
 export type SoundId = keyof typeof SOUNDS;
 

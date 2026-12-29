@@ -190,4 +190,24 @@ export const wa: Record<SoundId, Recipe> = {
   zoomOut: { cutoff: 4800, layers: [...koto(A5, 0, 0.32, 0.05), ...koto(E5, 0.03, 0.32, 0.05), ...koto(D5 / 1.335, 0.06, 0.4, 0.1)] },
   expand: { cutoff: 5500, layers: [washi(1000, 1900, 0.36, 0.02, 0.04), ...mokugyo(600, 0.03, 0.34, 0.035), ...mokugyo(800, 0.075, 0.36, 0.045)] },
   collapse: { cutoff: 4200, layers: [washi(1900, 900, 0.36, 0.01, 0.05), ...mokugyo(740, 0.01, 0.34, 0.035), ...mokugyo(500, 0.055, 0.4, 0.05)] },
+
+  appear: { cutoff: 5000, layers: [washi(500, 1900, 0.34, 0.12, 0.18), ...rin(A5, 0.08, 0.2, 0.32)] },
+  vanish: { cutoff: 4200, layers: [washi(1800, 500, 0.36, 0.04, 0.2), ...rin(D5, 0, 0.22, 0.22)] },
+  // 襖を引く・閉める
+  slideIn: { cutoff: 5500, layers: [washi(600, 2200, 0.5, 0.11, 0.13), ...mokugyo(620, 0.22, 0.28, 0.045)] },
+  slideOut: { cutoff: 4600, layers: [washi(2100, 600, 0.5, 0.05, 0.18), ...mokugyo(520, 0, 0.14, 0.03)] },
+  popIn: { cutoff: 6000, layers: [...tsuzumi(340, 720, 0, 0.44, 0.12), ...koto(A5, 0.1, 0.32, 0.16), ...koto(G5, 0.21, 0.1, 0.1)] },
+  popOut: { cutoff: 6000, layers: [washi(800, 1800, 0.2, 0.05, 0.03), ...hyoshigi(0.08, 0.36, 1300, 0.035), ...mokugyo(560, 0.085, 0.36, 0.04)] },
+  dropIn: { cutoff: 4500, layers: [washi(2400, 900, 0.24, 0.07, 0.08), ...tsuzumi(380, 440, 0.15, 0.5, 0.11), ...mokugyo(520, 0.32, 0.2, 0.05)] },
+  // 扇子を返す
+  flip: { cutoff: 6500, layers: [washi(900, 3400, 0.46, 0.08, 0.07), washi(3200, 1400, 0.34, 0.015, 0.09, 0.15), ...mokugyo(840, 0.22, 0.24, 0.035)] },
+  pulse: { cutoff: 4500, layers: [{ wave: 'sine', freq: D5, gain: 0.36, attack: 0.05, decay: 0.24 }, { wave: 'sine', freq: D5 * 1.006, gain: 0.2, attack: 0.05, decay: 0.22 }, { wave: 'sine', freq: D4, gain: 0.14, attack: 0.05, decay: 0.2 }] },
+  heartbeat: { cutoff: 3200, layers: [...tsuzumi(390, 350, 0.1, 0.5, 0.1), ...tsuzumi(340, 300, 0.46, 0.5, 0.13)] },
+  bounce: { cutoff: 5500, layers: [...tsuzumi(360, 680, 0, 0.38, 0.13), ...mokugyo(560, 0.48, 0.46, 0.07), ...mokugyo(680, 0.8, 0.22, 0.05)] },
+  shake: { cutoff: 7000, layers: [0, 1, 2, 3, 4, 5].flatMap((i) => [...suzu(i * 0.083, 0.2 * 0.86 ** i, 0.05, 1), ...mokugyo(i % 2 ? 760 : 860, i * 0.083, 0.2 * 0.86 ** i, 0.03)]) },
+  jelly: { cutoff: 4800, layers: [...tsuzumi(360, 640, 0, 0.44, 0.16), ...tsuzumi(600, 440, 0.16, 0.32, 0.15), ...tsuzumi(420, 560, 0.32, 0.22, 0.14), ...tsuzumi(530, 460, 0.48, 0.14, 0.13)] },
+  flash: { cutoff: 7500, layers: [0, 0.5].flatMap((at) => [...rin(D6, at, 0.32, 0.26), ...suzu(at, 0.1, 0.1, 2)]) },
+  tada: { cutoff: 7000, layers: [...hyoshigi(0, 0.26, 1300, 0.04), ...koto(G4, 0.15, 0.26, 0.5), ...koto(D5, 0.165, 0.28, 0.55), ...koto(G5, 0.18, 0.32, 0.6), ...koto(B5, 0.195, 0.28, 0.6), ...suzu(0.2, 0.08, 0.16, 3)] },
+  // 筆を走らせる
+  draw: { cutoff: 5200, layers: [{ ...washi(900, 2300, 0.46, 0.14, 0.24), hold: 0.36 }, ...koto(D6, 0.72, 0.2, 0.2)] },
 };

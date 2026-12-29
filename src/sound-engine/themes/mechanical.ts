@@ -155,4 +155,22 @@ export const mechanical: Record<SoundId, Recipe> = {
   zoomOut: { cutoff: 6000, layers: ratchet(4, 0.026, 0.95, 1.8, 0.44) },
   expand: { cutoff: 7000, layers: [...clack(1.6, 0, 0.42, 0.014), ...clack(1.15, 0.042, 0.46, 0.02)] },
   collapse: { cutoff: 5500, layers: [...clack(1.15, 0, 0.4, 0.012), ...clack(1.9, 0.042, 0.5, 0.026)] },
+
+  appear: { cutoff: 7000, layers: [slide(700, 2400, 0.28, 0.08, 0.12), ...ratchet(3, 0.05, 1.5, 1.05, 0.2, 0.02), ...bell(E6, 0.16, 0.16, 0.18)] },
+  vanish: { cutoff: 5500, layers: [slide(2300, 700, 0.3, 0.03, 0.14), ...ratchet(3, 0.05, 1.1, 1.8, 0.24, 0)] },
+  slideIn: { cutoff: 6500, layers: [slide(800, 2800, 0.42, 0.1, 0.1), ...ratchet(4, 0.045, 1.4, 1.1, 0.12, 0.02), ...clack(1.3, 0.21, 0.42, 0.02)] },
+  slideOut: { cutoff: 5500, layers: [...clack(1.2, 0, 0.26, 0.014), slide(2600, 700, 0.42, 0.04, 0.15, 0.01), ...ratchet(4, 0.045, 1.2, 1.7, 0.1, 0.03)] },
+  popIn: { cutoff: 8000, layers: [...clack(1.5, 0, 0.34, 0.016), slide(1200, 3400, 0.24, 0.03, 0.06), ...clack(0.95, 0.1, 0.44, 0.016), ...bell(CS6, 0.1, 0.22, 0.14), ...clack(1.1, 0.21, 0.14, 0.012)] },
+  popOut: { cutoff: 7500, layers: [slide(900, 1800, 0.18, 0.05, 0.03), ...clack(1, 0.08, 0.5, 0.014), ...clack(1.7, 0.105, 0.34, 0.024)] },
+  dropIn: { cutoff: 5500, layers: [slide(2600, 1000, 0.22, 0.06, 0.08), ...clack(1.9, 0.15, 0.6, 0.04), ...clack(1.6, 0.32, 0.26, 0.026), ...clack(1.5, 0.41, 0.12, 0.018)] },
+  flip: { cutoff: 7000, layers: [...ratchet(5, 0.03, 1.5, 1, 0.28), slide(2600, 1200, 0.24, 0.02, 0.07, 0.15), ...clack(1.25, 0.22, 0.42, 0.02)] },
+  pulse: { cutoff: 6500, layers: [{ wave: 'sine', freq: A5, gain: 0.32, attack: 0.04, decay: 0.2 }, { wave: 'sine', freq: A4, gain: 0.2, attack: 0.04, decay: 0.18 }, ...clack(1.4, 0, 0.12, 0.014)] },
+  heartbeat: { cutoff: 4500, layers: [...clack(2, 0.1, 0.52, 0.035), ...clack(2.4, 0.46, 0.52, 0.045)] },
+  bounce: { cutoff: 7000, layers: [{ wave: 'triangle', freq: 420, freqEnd: 860, gain: 0.3, attack: 0.004, decay: 0.12 }, ...clack(1.6, 0, 0.2, 0.014), ...clack(1.5, 0.48, 0.5, 0.03), ...clack(1.3, 0.8, 0.24, 0.02)] },
+  shake: { cutoff: 7000, layers: [0, 1, 2, 3, 4, 5].flatMap((i) => clack(i % 2 ? 1.5 : 1.2, i * 0.083, 0.44 * 0.86 ** i, 0.018)) },
+  // ばねが揺れて止まる
+  jelly: { cutoff: 6500, layers: [[430, 780], [720, 520], [480, 660], [610, 540]].flatMap(([from, to], i): Layer[] => [{ wave: 'triangle', freq: from!, freqEnd: to!, at: i * 0.16, gain: 0.42 * 0.72 ** i, attack: 0.012, decay: 0.14, fm: { ratio: 2.76, index: 0.8, decay: 0.08 } }]) },
+  flash: { cutoff: 8500, layers: [0, 0.5].flatMap((at) => [...clack(1, at, 0.24, 0.012), ...bell(E6, at, 0.32, 0.2)]) },
+  tada: { cutoff: 7500, layers: [...clack(1.3, 0, 0.26, 0.016), ...bell(E5, 0, 0.3, 0.12), ...bell(A5, 0.15, 0.32, 0.55), ...bell(CS6, 0.15, 0.26, 0.55), ...bell(E6, 0.15, 0.24, 0.5)] },
+  draw: { cutoff: 7000, layers: [{ ...slide(1500, 2700, 0.32, 0.08, 0.2), hold: 0.4 }, ...ratchet(12, 0.055, 1.35, 1, 0.14), ...clack(1.1, 0.72, 0.34, 0.016)] },
 };
