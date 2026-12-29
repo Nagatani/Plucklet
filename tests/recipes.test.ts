@@ -47,6 +47,29 @@ describe('エンベロープ', () => {
   });
 });
 
+describe('アニメーションの音', () => {
+  // DESIGN.md §4 の拍。Glyphlet の動きの着地や折り返しに当たる
+  const beats: Partial<Record<(typeof SOUND_IDS)[number], number[]>> = {
+    popIn: [0.1, 0.21],
+    dropIn: [0.15, 0.32],
+    bounce: [0, 0.48, 0.8],
+    heartbeat: [0.1, 0.46],
+    shake: [0, 1, 2, 3, 4, 5].map((i) => i * 0.083),
+    jelly: [0, 0.16, 0.32, 0.48],
+    flash: [0, 0.5],
+    tada: [0, 0.15],
+    draw: [0.72],
+  };
+
+  it.each(THEMES.flatMap((theme) => Object.entries(beats).map(([sound, times]) => ({ theme, sound, times }))))(
+    '$theme / $sound は、動きの拍に合わせて鳴り始める',
+    ({ theme, sound, times }) => {
+      const starts = RECIPES[theme][sound as 'popIn'].layers.map((layer) => layer.at ?? 0);
+      for (const time of times) expect(Math.min(...starts.map((at) => Math.abs(at - time)))).toBeLessThanOrEqual(0.0101);
+    },
+  );
+});
+
 describe('resolveRecipe', () => {
   const recipe = {
     cutoff: 1000,
