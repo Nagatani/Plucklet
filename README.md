@@ -38,6 +38,8 @@ npm run dev
 
 ## 自分のアプリで使う
 
+入れ方の選び方、CLI で入れる場合の違い、注意事項は [使い方](docs/usage.md) にまとめています。
+
 `src/sound-engine/` をフォルダごとプロジェクトへコピーし、import します。
 
 ```ts
